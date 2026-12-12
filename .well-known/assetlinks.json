@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.edensosa84_debug.twa",
+        "sha256_cert_fingerprints": ["CF:C0:CB:F9:1B:E9:0F:C0:3C:09:D2:3B:5E:BC:DB:18:11:BA:77:43:AA:0A:FE:4D:A6:B2:08:6D:AE:92:4C:6A"]
+      }
+    }]

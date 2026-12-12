@@ -4,6 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Mi Catálogo - Anime, Dorama y YouTube</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#8b5cf6">
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js");
+    }
+  </script>
   <style>
     :root{--bg:#0b0f19;--card:#151c2c;--prim:#8b5cf6;--prim-h:#7c3aed;--txt:#f8fafc;--sub:#94a3b8;--borde:#263248}
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -73,7 +80,6 @@
 
   <main class="grid" id="grid"></main>
 
-  <!-- Modal para agregar nuevo elemento -->
   <div class="modal" id="modal">
     <form class="box" id="formSubir">
       <h3>Agregar al Catálogo</h3>
@@ -106,10 +112,10 @@
     </form>
   </div>
 
-  <!-- Ventana de Ficha Técnica / Catálogo con Sinopsis -->
   <div class="visor" id="visor">
     <div class="ficha" id="fichaBox"></div>
   </div>
+
   <script type="module">
     const FB = "https://chat-clase-f7b1a-default-rtdb" + ".firebaseio.com";
     const CL = "b1x2v83x", PR = "chat_clase";
@@ -201,8 +207,6 @@
         grid.appendChild(card);
       });
     }
-
-    // Ficha técnica con edición de sinopsis/descripción
     function abrirFicha(item) {
       itemAbiertoId = item.id;
       const esYt = item.cat === "Videos de YouTube";
@@ -220,6 +224,10 @@
         ? esc(item.sinopsis)
         : "Sin descripción todavía. Pulsa '✏️ Editar sinopsis' para agregar notas o resumen.";
 
+      const btnDescargaHTML = !ytId
+        ? `<button type="button" class="btn-sm" id="btnDescargarImg" style="background:#0284c7;color:#fff;">⬇️ Descargar</button>`
+        : "";
+
       fichaBox.innerHTML = `
         <div class="ficha-media">
           ${mediaHTML}
@@ -228,16 +236,14 @@
         <div class="ficha-cuerpo">
           <span class="ficha-badge">${esc(item.cat)}</span>
           <h2 class="ficha-titulo">${esc(item.nombre)}</h2>
-          
           <div class="ficha-sinopsis" id="vistaSinopsis">${textoSinopsis}</div>
-          
           <div class="ficha-edit" id="cajaEditSinopsis">
             <textarea id="txtEditSinopsis" placeholder="Escribe aquí la sinopsis, episodios vistos o descripción...">${esc(item.sinopsis || "")}</textarea>
           </div>
-
           <div class="ficha-acciones">
             <button type="button" class="btn-sm btn-edit" id="btnActivarEdit">✏️ Editar sinopsis</button>
-            <button type="button" class="btn-sm btn-save" id="btnGuardarEdit" style="display:none;">💾 Guardar descripción</button>
+            <button type="button" class="btn-sm btn-save" id="btnGuardarEdit" style="display:none;">💾 Guardar</button>
+            ${btnDescargaHTML}
             <button type="button" class="btn-sm btn-close" id="btnCerrarBtn">Cerrar</button>
           </div>
         </div>
@@ -251,6 +257,28 @@
 
       document.getElementById("btnCerrarX").onclick = cerrar;
       document.getElementById("btnCerrarBtn").onclick = cerrar;
+
+      const btnDesc = document.getElementById("btnDescargarImg");
+      if (btnDesc) {
+        btnDesc.onclick = async () => {
+          btnDesc.disabled = true;
+          btnDesc.textContent = "⏳ Bajando...";
+          try {
+            const resp = await fetch(item.url);
+            const blob = await resp.blob();
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = (item.nombre || "imagen").replace(/[^a-z0-9]/gi, "_") + ".jpg";
+            link.click();
+            URL.revokeObjectURL(link.href);
+          } catch {
+            window.open(item.url, "_blank");
+          } finally {
+            btnDesc.disabled = false;
+            btnDesc.textContent = "⬇️ Descargar";
+          }
+        };
+      }
 
       const btnEdit = document.getElementById("btnActivarEdit");
       const btnSave = document.getElementById("btnGuardarEdit");

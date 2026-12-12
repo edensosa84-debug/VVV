@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Mi Catálogo - Anime, Dorama y YouTube</title>
+  <style>
+    :root{--bg:#0b0f19;--card:#151c2c;--prim:#8b5cf6;--prim-h:#7c3aed;--txt:#f8fafc;--sub:#94a3b8;--borde:#263248}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--txt);margin:0;min-height:100dvh}
+    header{background:rgba(11,15,25,.95);border-bottom:1px solid var(--borde);padding:14px 18px;position:sticky;top:0;z-index:40;display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .logo{font-size:19px;font-weight:800}
+    .logo span{color:var(--prim)}
+    .btn-add{background:var(--prim);color:#fff;border:0;padding:10px 16px;border-radius:22px;font-weight:700;font-size:13px;cursor:pointer}
+    .btn-add:hover{background:var(--prim-h)}
+    .tabs{display:flex;gap:8px;padding:12px 18px;overflow-x:auto;border-bottom:1px solid rgba(38,50,72,.6);max-width:1100px;margin:0 auto}
+    .tab{background:var(--card);color:var(--sub);border:1px solid var(--borde);padding:8px 16px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+    .tab.activa,.tab:hover{background:var(--prim);color:#fff;border-color:var(--prim)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;padding:18px;max-width:1100px;margin:0 auto}
+    @media(min-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}}
+    .card{background:var(--card);border:1px solid var(--borde);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s}
+    .card:hover{transform:translateY(-4px);border-color:var(--prim)}
+    .foto-box{position:relative;aspect-ratio:3/4;background:#070a12;cursor:pointer;overflow:hidden}
+    .foto-box.yt{aspect-ratio:16/9}
+    .foto-box img{width:100%;height:100%;object-fit:cover;display:block}
+    .tag-cat{position:absolute;top:8px;left:8px;background:rgba(11,15,25,.85);padding:4px 8px;border-radius:6px;font-size:11px;font-weight:700;color:#e2e8f0}
+    .play-ico{position:absolute;inset:0;margin:auto;width:44px;height:44px;background:rgba(239,68,68,.9);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff}
+    .info{padding:11px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .nombre{font-size:14px;font-weight:700;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+    .del{background:0;border:0;color:var(--sub);cursor:pointer;font-size:14px;padding:2px}
+    .del:hover{color:#ef4444}
+    .vacio{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--sub)}
+    .modal,.visor{position:fixed;inset:0;background:rgba(5,8,15,.92);backdrop-filter:blur(6px);display:none;justify-content:center;align-items:center;padding:16px;z-index:100;overflow-y:auto}
+    .box{background:var(--card);border:1px solid var(--borde);padding:24px;border-radius:16px;max-width:410px;width:100%}
+    .box h3{margin:0 0 14px;font-size:19px}
+    .campo{margin-bottom:13px}
+    .campo label{display:block;font-size:12px;color:var(--sub);margin-bottom:5px;font-weight:600}
+    .campo input,.campo select,.campo textarea{width:100%;padding:11px;background:#0b0f19;border:1px solid var(--borde);border-radius:10px;color:#fff;font-size:14px;font-family:inherit;outline:none}
+    .campo textarea{resize:vertical;min-height:95px;line-height:1.4}
+    .btn{width:100%;padding:12px;background:var(--prim);color:#fff;border:0;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer}
+    .btn-sec{background:#263248;margin-top:8px}
+    .ficha{background:var(--card);border:1px solid var(--borde);border-radius:18px;max-width:680px;width:100%;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.7);margin:auto}
+    .ficha-media{background:#05080f;display:flex;justify-content:center;align-items:center;position:relative}
+    .ficha-media img{max-width:100%;max-height:52dvh;object-fit:contain;display:block}
+    .ficha-media iframe{width:100%;aspect-ratio:16/9;border:0;display:block}
+    .btn-cerrar-ficha{position:absolute;top:12px;right:12px;background:rgba(15,23,42,.85);color:#fff;border:1px solid var(--borde);width:36px;height:36px;border-radius:50%;font-size:16px;cursor:pointer}
+    .ficha-cuerpo{padding:20px 22px}
+    .ficha-badge{display:inline-block;background:rgba(139,92,246,.2);color:#c4b5fd;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;margin-bottom:8px}
+    .ficha-titulo{margin:0 0 12px;font-size:22px;font-weight:800}
+    .ficha-sinopsis{font-size:14px;color:#cbd5e1;line-height:1.6;white-space:pre-wrap;background:#0b0f19;padding:14px;border-radius:12px;border:1px solid var(--borde);margin-bottom:14px}
+    .ficha-edit{display:none;margin-bottom:14px}
+    .ficha-edit textarea{width:100%;padding:12px;background:#0b0f19;border:1px solid var(--prim);border-radius:12px;color:#fff;font-size:14px;font-family:inherit;min-height:110px;line-height:1.5;outline:none}
+    .ficha-acciones{display:flex;gap:10px;flex-wrap:wrap}
+    .btn-sm{padding:10px 16px;border-radius:10px;font-size:13px;font-weight:700;border:0;cursor:pointer}
+    .btn-edit{background:#2563eb;color:#fff}
+    .btn-save{background:#16a34a;color:#fff}
+    .btn-close{background:#263248;color:#fff;margin-left:auto}
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">⭐ <span>MI</span>CATÁLOGO</div>
+    <button type="button" class="btn-add" id="btnAbrir">+ Agregar</button>
+  </header>
+
+  <nav class="tabs" id="barraTabs">
+    <button type="button" class="tab activa" data-cat="Todos">Todos</button>
+    <button type="button" class="tab" data-cat="Anime">⛩️ Anime</button>
+    <button type="button" class="tab" data-cat="Dorama">🎭 Dorama</button>
+    <button type="button" class="tab" data-cat="Videos de YouTube">▶️ Videos de YouTube</button>
+  </nav>
+
+  <main class="grid" id="grid"></main>
+
+  <!-- Modal para agregar nuevo elemento -->
+  <div class="modal" id="modal">
+    <form class="box" id="formSubir">
+      <h3>Agregar al Catálogo</h3>
+      <div class="campo">
+        <label>Categoría</label>
+        <select id="inCat">
+          <option value="Anime">⛩️ Anime</option>
+          <option value="Dorama">🎭 Dorama</option>
+          <option value="Videos de YouTube">▶️ Videos de YouTube</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label>Nombre de la serie o video</label>
+        <input type="text" id="inNombre" placeholder="Ej. Attack on Titan / Goblin" required>
+      </div>
+      <div class="campo" id="campoImagen">
+        <label>Subir imagen / portada</label>
+        <input type="file" id="inFile" accept="image/*">
+      </div>
+      <div class="campo" id="campoYoutube" style="display:none;">
+        <label>Enlace del video de YouTube</label>
+        <input type="url" id="inYt" placeholder="https://www.youtube...">
+      </div>
+      <div class="campo">
+        <label>Sinopsis / Descripción (opcional)</label>
+        <textarea id="inSinopsis" placeholder="Escribe de qué trata, capítulos vistos, notas..."></textarea>
+      </div>
+      <button type="submit" class="btn" id="btnGuardar">Guardar</button>
+      <button type="button" class="btn btn-sec" id="btnCancelar">Cancelar</button>
+    </form>
+  </div>
+
+  <!-- Ventana de Ficha Técnica / Catálogo con Sinopsis -->
+  <div class="visor" id="visor">
+    <div class="ficha" id="fichaBox"></div>
+  </div>
+  <script type="module">
+    const FB = "https://chat-clase-f7b1a-default-rtdb" + ".firebaseio.com";
+    const CL = "b1x2v83x", PR = "chat_clase";
+
+    const grid = document.getElementById("grid");
+    const modal = document.getElementById("modal");
+    const visor = document.getElementById("visor");
+    const fichaBox = document.getElementById("fichaBox");
+    const inCat = document.getElementById("inCat");
+    const campoImagen = document.getElementById("campoImagen");
+    const campoYoutube = document.getElementById("campoYoutube");
+
+    let items = new Array();
+    let catActual = "Todos";
+    let itemAbiertoId = null;
+
+    inCat.onchange = () => {
+      const esYt = inCat.value === "Videos de YouTube";
+      campoImagen.style.display = esYt ? "none" : "block";
+      campoYoutube.style.display = esYt ? "block" : "none";
+    };
+
+    const cdn = "https://www.gstatic" + ".com/firebasejs/10.12.2/";
+    const { initializeApp } = await import(cdn + "firebase-app.js");
+    const { getDatabase, ref, push, remove, update, onValue } = await import(cdn + "firebase-database.js");
+
+    const db = getDatabase(initializeApp({ databaseURL: FB }));
+    const favRef = ref(db, "mis_favoritos");
+
+    onValue(favRef, (snap) => {
+      const data = snap.val();
+      items = data ? Object.entries(data).map((p) => ({ id: p.at(0), ...p.at(1) })).reverse() : new Array();
+      pintar();
+      if (itemAbiertoId) {
+        const actualizado = items.find((x) => x.id === itemAbiertoId);
+        if (actualizado) abrirFicha(actualizado);
+      }
+    });
+
+    const tabs = document.querySelectorAll(".tab");
+    tabs.forEach((t) => {
+      t.onclick = () => {
+        tabs.forEach((x) => x.classList.remove("activa"));
+        t.classList.add("activa");
+        catActual = t.dataset.cat;
+        pintar();
+      };
+    });
+
+    function extraerIdYt(url) {
+      const m = (url || "").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/);
+      return m ? m.at(1) : null;
+    }
+
+    function pintar() {
+      grid.innerHTML = "";
+      const lista = items.filter((i) => catActual === "Todos" || i.cat === catActual);
+
+      if (!lista.length) {
+        grid.innerHTML = `<div class="vacio">Aún no has guardado nada aquí. Pulsa <strong>+ Agregar</strong> para empezar.</div>`;
+        return;
+      }
+
+      lista.forEach((item) => {
+        const esYt = item.cat === "Videos de YouTube";
+        const ytId = esYt ? extraerIdYt(item.url) : null;
+        const imgUrl = ytId ? ("https://img.youtube" + ".com/vi/" + ytId + "/hqdefault.jpg") : item.url;
+
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="foto-box ${esYt ? "yt" : ""}">
+            <img src="${imgUrl}" alt="${esc(item.nombre)}" loading="lazy">
+            <span class="tag-cat">${esc(item.cat)}</span>
+            ${esYt ? '<div class="play-ico">▶</div>' : ""}
+          </div>
+          <div class="info">
+            <h4 class="nombre">${esc(item.nombre)}</h4>
+            <button type="button" class="del" title="Eliminar">🗑️</button>
+          </div>
+        `;
+
+        card.querySelector(".foto-box").onclick = () => abrirFicha(item);
+        card.querySelector(".nombre").onclick = () => abrirFicha(item);
+        card.querySelector(".del").onclick = () => {
+          if (confirm(`¿Eliminar "${item.nombre}"?`)) remove(ref(db, "mis_favoritos/" + item.id));
+        };
+
+        grid.appendChild(card);
+      });
+    }
+
+    // Ficha técnica con edición de sinopsis/descripción
+    function abrirFicha(item) {
+      itemAbiertoId = item.id;
+      const esYt = item.cat === "Videos de YouTube";
+      const ytId = esYt ? extraerIdYt(item.url) : null;
+      let mediaHTML = "";
+
+      if (ytId) {
+        const embed = "https://www.youtube" + ".com/embed/" + ytId + "?autoplay=1";
+        mediaHTML = `<iframe src="${embed}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+      } else {
+        mediaHTML = `<img src="${item.url}" alt="${esc(item.nombre)}">`;
+      }
+
+      const textoSinopsis = item.sinopsis && item.sinopsis.trim()
+        ? esc(item.sinopsis)
+        : "Sin descripción todavía. Pulsa '✏️ Editar sinopsis' para agregar notas o resumen.";
+
+      fichaBox.innerHTML = `
+        <div class="ficha-media">
+          ${mediaHTML}
+          <button type="button" class="btn-cerrar-ficha" id="btnCerrarX" title="Cerrar">✕</button>
+        </div>
+        <div class="ficha-cuerpo">
+          <span class="ficha-badge">${esc(item.cat)}</span>
+          <h2 class="ficha-titulo">${esc(item.nombre)}</h2>
+          
+          <div class="ficha-sinopsis" id="vistaSinopsis">${textoSinopsis}</div>
+          
+          <div class="ficha-edit" id="cajaEditSinopsis">
+            <textarea id="txtEditSinopsis" placeholder="Escribe aquí la sinopsis, episodios vistos o descripción...">${esc(item.sinopsis || "")}</textarea>
+          </div>
+
+          <div class="ficha-acciones">
+            <button type="button" class="btn-sm btn-edit" id="btnActivarEdit">✏️ Editar sinopsis</button>
+            <button type="button" class="btn-sm btn-save" id="btnGuardarEdit" style="display:none;">💾 Guardar descripción</button>
+            <button type="button" class="btn-sm btn-close" id="btnCerrarBtn">Cerrar</button>
+          </div>
+        </div>
+      `;
+
+      const cerrar = () => {
+        fichaBox.innerHTML = "";
+        visor.style.display = "none";
+        itemAbiertoId = null;
+      };
+
+      document.getElementById("btnCerrarX").onclick = cerrar;
+      document.getElementById("btnCerrarBtn").onclick = cerrar;
+
+      const btnEdit = document.getElementById("btnActivarEdit");
+      const btnSave = document.getElementById("btnGuardarEdit");
+      const vistaSin = document.getElementById("vistaSinopsis");
+      const cajaEdit = document.getElementById("cajaEditSinopsis");
+
+      btnEdit.onclick = () => {
+        vistaSin.style.display = "none";
+        cajaEdit.style.display = "block";
+        btnEdit.style.display = "none";
+        btnSave.style.display = "inline-block";
+        document.getElementById("txtEditSinopsis").focus();
+      };
+
+      btnSave.onclick = async () => {
+        const nuevaSinopsis = document.getElementById("txtEditSinopsis").value.trim();
+        btnSave.disabled = true;
+        btnSave.textContent = "Guardando...";
+        await update(ref(db, "mis_favoritos/" + item.id), { sinopsis: nuevaSinopsis });
+      };
+
+      visor.style.display = "flex";
+    }
+
+    visor.onclick = (e) => {
+      if (e.target === visor) {
+        fichaBox.innerHTML = "";
+        visor.style.display = "none";
+        itemAbiertoId = null;
+      }
+    };
+
+    document.getElementById("btnAbrir").onclick = () => (modal.style.display = "flex");
+    document.getElementById("btnCancelar").onclick = () => (modal.style.display = "none");
+
+    document.getElementById("formSubir").onsubmit = async (e) => {
+      e.preventDefault();
+      const cat = inCat.value;
+      const nombre = document.getElementById("inNombre").value.trim();
+      const sinopsis = document.getElementById("inSinopsis").value.trim();
+      const btn = document.getElementById("btnGuardar");
+      btn.disabled = true;
+
+      try {
+        let urlFinal = "";
+        if (cat === "Videos de YouTube") {
+          urlFinal = document.getElementById("inYt").value.trim();
+          if (!extraerIdYt(urlFinal)) throw new Error("Pega un enlace válido de YouTube.");
+        } else {
+          const archivo = document.getElementById("inFile").files.item(0);
+          if (!archivo) throw new Error("Selecciona una imagen.");
+          btn.textContent = "⏳ Subiendo imagen...";
+          const fd = new FormData();
+          fd.append("file", archivo);
+          fd.append("upload_preset", PR);
+          fd.append("folder", "mis_favoritos_series");
+          const host = "api.cloudinary" + ".com";
+          const r = await fetch(`https://${host}/v1_1/${CL}/image/upload`, { method: "POST", body: fd });
+          const res = await r.json();
+          if (!res.secure_url) throw new Error(res.error?.message || "Error al subir");
+          urlFinal = res.secure_url;
+        }
+
+        await push(favRef, { cat, nombre, sinopsis, url: urlFinal });
+        document.getElementById("formSubir").reset();
+        inCat.onchange();
+        modal.style.display = "none";
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Guardar";
+      }
+    };
+
+    function esc(s) {
+      const p = document.createElement("p");
+      p.textContent = s;
+      return p.innerHTML;
+    }
+  </script>
+</body>
+</html>

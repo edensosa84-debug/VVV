@@ -8,52 +8,61 @@
 :root{--bg:#0f111a;--card:#181b28;--acc:#6366f1;--txt:#f8fafc;--sub:#94a3b8}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
-.top{display:flex;justify-content:space-between;align-items:center;padding:18px 28px;border-bottom:1px solid #1e293b;flex-wrap:wrap;gap:12px}
-.logo{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:800;letter-spacing:.5px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid #1e293b;flex-wrap:wrap;gap:10px;max-width:1280px;margin:0 auto}
+@media(min-width:768px){.top{padding:18px 28px}}
+.logo{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:800;letter-spacing:.5px}
 .logo span{color:#facc15}
-.top-btns{display:flex;gap:10px;align-items:center}
-.btn{background:var(--acc);color:#fff;border:0;padding:9px 16px;border-radius:20px;font-weight:700;font-size:13px;cursor:pointer;transition:.2s}
+.top-btns{display:flex;gap:8px;align-items:center}
+.btn{background:var(--acc);color:#fff;border:0;padding:8px 14px;border-radius:20px;font-weight:700;font-size:12px;cursor:pointer;transition:.2s}
 .btn:hover{opacity:.9}
 .btn-sec{background:#1e293b;color:#cbd5e1;border:1px solid #334155}
-.user-pill{font-size:12px;color:#a5b4fc;background:rgba(99,102,241,.15);padding:6px 12px;border-radius:16px;display:none}
-.filtros-wrap{padding:16px 28px 20px;display:flex;flex-direction:column;gap:10px}
-.filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.tab,.gtab{background:#1e293b;color:#cbd5e1;border:1px solid #334155;padding:7px 15px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
-.gtab{padding:5px 12px;font-size:12px;background:#131622}
+.user-pill{font-size:11px;color:#a5b4fc;background:rgba(99,102,241,.15);padding:5px 10px;border-radius:16px;display:none}
+.filtros-wrap{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;max-width:1280px;margin:0 auto}
+@media(min-width:768px){.filtros-wrap{padding:16px 28px 20px;gap:12px}}
+.filtros{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;scroll-behavior:smooth}
+.filtros::-webkit-scrollbar{display:none}
+.gen-bar-box{display:flex;align-items:center;gap:6px;background:#131622;padding:6px 8px;border-radius:24px;border:1px solid #1e293b}
+.gen-label{font-size:11px;font-weight:700;color:#a5b4fc;padding-left:6px;white-space:nowrap}
+.scroll-btn{background:#1e293b;color:#e2e8f0;border:1px solid #334155;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:.2s}
+.scroll-btn:hover{background:var(--acc);border-color:var(--acc);color:#fff}
+.tab,.gtab{background:#1e293b;color:#cbd5e1;border:1px solid #334155;padding:7px 14px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;transition:.2s;white-space:nowrap;flex-shrink:0}
+.gtab{padding:5px 12px;font-size:12px;background:#181b28}
 .tab.act,.gtab.act{background:var(--acc);color:#fff;border-color:var(--acc)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:20px;padding:0 28px 40px}
-.card{background:var(--card);border-radius:14px;overflow:hidden;border:1px solid #1e293b;transition:transform .2s;display:flex;flex-direction:column;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 16px 36px;max-width:1280px;margin:0 auto}
+@media(min-width:540px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
+@media(min-width:768px){.grid{grid-template-columns:repeat(auto-fill,minmax(175px,205px));justify-content:start;gap:18px;padding:0 28px 40px}}
+.card{background:var(--card);border-radius:12px;overflow:hidden;border:1px solid #1e293b;transition:transform .2s;display:flex;flex-direction:column;cursor:pointer}
 .card:hover{transform:translateY(-4px);border-color:#334155}
-.portada{position:relative;aspect-ratio:2/3;background:#090a0f}
+.portada{position:relative;aspect-ratio:2/3;max-height:260px;background:#090a0f;overflow:hidden}
 .portada img{width:100%;height:100%;object-fit:cover;display:block}
-.badge{position:absolute;top:10px;left:10px;background:rgba(15,17,26,.85);color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:12px;backdrop-filter:blur(4px)}
-.card-body{padding:12px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
-.info{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.tit{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{position:absolute;top:8px;left:8px;background:rgba(15,17,26,.85);color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:10px;backdrop-filter:blur(4px);max-width:85%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-body{padding:10px 11px;display:flex;flex-direction:column;gap:5px;flex:1}
+.info{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.tit{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tags-mini{display:flex;gap:4px;flex-wrap:wrap}
-.tag-pill{font-size:10px;background:rgba(99,102,241,.18);color:#c7d2fe;padding:2px 7px;border-radius:8px;font-weight:600}
-.sin-mini{font-size:12px;color:var(--sub);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4}
+.tag-pill{font-size:9px;background:rgba(99,102,241,.18);color:#c7d2fe;padding:2px 6px;border-radius:6px;font-weight:600}
+.sin-mini{font-size:11px;color:var(--sub);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35}
 
 #btnAbrirAdd, .btn-del { display: none; }
 body.es-admin #btnAbrirAdd,
 body.es-admin .btn-del,
 body.es-admin .user-pill { display: inline-flex; }
 
-.btn-del{background:0;border:0;color:#64748b;cursor:pointer;font-size:15px;padding:4px;border-radius:6px;flex-shrink:0}
+.btn-del{background:0;border:0;color:#64748b;cursor:pointer;font-size:14px;padding:3px;border-radius:6px;flex-shrink:0}
 .btn-del:hover{color:#ef4444;background:rgba(239,68,68,.12)}
-.modal{position:fixed;inset:0;background:rgba(9,10,15,.85);display:none;justify-content:center;align-items:center;padding:16px;z-index:50;backdrop-filter:blur(4px);overflow-y:auto}
-.box{background:var(--card);border:1px solid #334155;padding:22px;border-radius:16px;width:100%;max-width:430px;max-height:92vh;overflow-y:auto}
-.box h3{margin-bottom:14px;font-size:18px}
-.box label{display:block;font-size:12px;color:var(--sub);margin-bottom:6px;font-weight:600}
-.box input,.box select,.box textarea{width:100%;padding:11px 12px;margin-bottom:12px;background:#0f111a;border:1px solid #334155;border-radius:10px;color:#fff;font-size:14px;outline:none;font-family:inherit}
-.box textarea{resize:vertical;min-height:80px}
+.modal{position:fixed;inset:0;background:rgba(9,10,15,.85);display:none;justify-content:center;align-items:center;padding:14px;z-index:50;backdrop-filter:blur(4px);overflow-y:auto}
+.box{background:var(--card);border:1px solid #334155;padding:20px;border-radius:16px;width:100%;max-width:420px;max-height:90vh;overflow-y:auto}
+.box h3{margin-bottom:12px;font-size:17px}
+.box label{display:block;font-size:12px;color:var(--sub);margin-bottom:5px;font-weight:600}
+.box input,.box select,.box textarea{width:100%;padding:10px 12px;margin-bottom:12px;background:#0f111a;border:1px solid #334155;border-radius:10px;color:#fff;font-size:14px;outline:none;font-family:inherit}
+.box textarea{resize:vertical;min-height:76px}
 .gen-picker{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
-.gen-chip{background:#0f111a;border:1px solid #334155;color:#cbd5e1;padding:5px 11px;border-radius:14px;font-size:12px;font-weight:600;cursor:pointer;user-select:none}
+.gen-chip{background:#0f111a;border:1px solid #334155;color:#cbd5e1;padding:5px 10px;border-radius:14px;font-size:11px;font-weight:600;cursor:pointer;user-select:none}
 .gen-chip.sel{background:var(--acc);border-color:var(--acc);color:#fff}
 .box-btns{display:flex;gap:10px;margin-top:6px}
 .box-btns button{flex:1}
-.det-top{display:flex;gap:14px;margin-bottom:14px}
-.det-top img{width:110px;height:160px;object-fit:cover;border-radius:10px;flex-shrink:0}
+.det-top{display:flex;gap:12px;margin-bottom:12px;align-items:flex-start}
+.det-top img{width:95px;height:140px;object-fit:cover;border-radius:10px;flex-shrink:0}
 .det-sin{font-size:13px;color:#cbd5e1;line-height:1.5;margin-bottom:16px;white-space:pre-line}
 .vacio{grid-column:1/-1;text-align:center;color:var(--sub);padding:40px 10px;font-size:14px}
 </style>
@@ -74,9 +83,16 @@ body.es-admin .user-pill { display: inline-flex; }
     <button type="button" class="tab act" data-cat="Todos">Todos</button>
     <button type="button" class="tab" data-cat="Anime">⛩️ Anime</button>
     <button type="button" class="tab" data-cat="Dorama">🎭 Dorama</button>
+    <button type="button" class="tab" data-cat="Películas">🎬 Películas</button>
     <button type="button" class="tab" data-cat="Videos de YouTube">▶️ Videos de YouTube</button>
   </nav>
-  <nav class="filtros" id="genTabs"></nav>
+
+  <div class="gen-bar-box">
+    <span class="gen-label" id="lblGenBar">Géneros:</span>
+    <button type="button" class="scroll-btn" id="btnScrollIzq" title="Desplazar izquierda">‹</button>
+    <nav class="filtros" id="genTabs" style="flex:1;padding-bottom:0"></nav>
+    <button type="button" class="scroll-btn" id="btnScrollDer" title="Desplazar derecha">›</button>
+  </div>
 </div>
 
 <main class="grid" id="grid">
@@ -100,17 +116,18 @@ body.es-admin .user-pill { display: inline-flex; }
 <div class="modal" id="modalAdd">
   <form class="box" id="formAdd">
     <h3>Agregar a Mi Catálogo</h3>
-    <label>Nombre del Anime, Dorama o Video:</label>
+    <label>Nombre del Anime, Dorama, Película o Video:</label>
     <input type="text" id="inTit" placeholder="Ej. Girlfriend" required>
 
     <label>Categoría:</label>
     <select id="inCat">
       <option value="Anime">⛩️ Anime</option>
       <option value="Dorama">🎭 Dorama</option>
+      <option value="Películas">🎬 Películas</option>
       <option value="Videos de YouTube">▶️ Videos de YouTube</option>
     </select>
 
-    <label>Selecciona los Géneros:</label>
+    <label id="lblFormGens">Géneros de Anime:</label>
     <div class="gen-picker" id="genPicker"></div>
 
     <label>Sinopsis:</label>
@@ -154,10 +171,15 @@ const FB_URL = "https://chat-clase-f7b1a-default-rtdb" + ".firebaseio.com";
 const CLOUD_NAME = "b1x2v83x";
 const UPLOAD_PRESET = "chat_clase";
 
-const GENEROS = new Array(
-  "Romance", "Acción", "Comedia", "Fantasía", "Drama",
-  "Escolar", "Suspenso", "Terror", "Vlogs", "Gaming", "Música"
-);
+// Géneros separados específicamente para cada categoría
+const GENEROS_POR_CATEGORIA = {
+  "Anime": ["Shonen", "Shojo", "Isekai", "Romance", "Acción", "Fantasía", "Comedia", "Escolar", "Slice of Life", "Seinen", "Mecha", "Terror", "Sobrenatural"],
+  "Dorama": ["Romance", "Melodrama", "Comedia Romántica", "Histórico", "Suspenso", "Escolar", "Fantasía", "Drama Familiar", "Acción", "Médico", "Legal"],
+  "Películas": ["Acción", "Terror", "Comedia", "Romance", "Ciencia Ficción", "Suspenso", "Drama", "Aventura", "Animación", "Fantasía", "Crimen", "Misterio"],
+  "Videos de YouTube": ["Vlogs", "Gaming", "Música", "Tutoriales", "Comedia", "Reseñas", "Podcast", "Curiosidades", "Storytime", "Tecnología"]
+};
+
+const TODOS_LOS_GENEROS = Array.from(new Set(Object.values(GENEROS_POR_CATEGORIA).flat()));
 
 const cdn = "https://www.gstatic" + ".com/firebasejs/10.12.2/";
 const { initializeApp } = await import(cdn + "firebase-app.js");
@@ -172,51 +194,81 @@ let catActual = "Todos";
 let genActual = "Todos";
 let generosSeleccionados = new Set();
 
-// Renderizar chips de géneros en el formulario y en la barra de filtros
 const genPicker = document.getElementById("genPicker");
 const genTabs = document.getElementById("genTabs");
+const inCat = document.getElementById("inCat");
+const lblFormGens = document.getElementById("lblFormGens");
+const lblGenBar = document.getElementById("lblGenBar");
 
-const btnGenTodos = document.createElement("button");
-btnGenTodos.type = "button";
-btnGenTodos.className = "gtab act";
-btnGenTodos.textContent = "Todos los géneros";
-btnGenTodos.onclick = () => {
-  document.querySelectorAll(".gtab").forEach(x => x.classList.remove("act"));
-  btnGenTodos.classList.add("act");
+document.getElementById("btnScrollIzq").onclick = () => genTabs.scrollBy({ left: -220, behavior: "smooth" });
+document.getElementById("btnScrollDer").onclick = () => genTabs.scrollBy({ left: 220, behavior: "smooth" });
+
+// Actualizar la barra superior de géneros según la categoría seleccionada
+function renderBarraGeneros() {
+  genTabs.innerHTML = "";
   genActual = "Todos";
-  pintar();
-};
-genTabs.appendChild(btnGenTodos);
 
-GENEROS.forEach(g => {
-  // Chip en el modal de subir
-  const chip = document.createElement("span");
-  chip.className = "gen-chip";
-  chip.textContent = g;
-  chip.onclick = () => {
-    if (generosSeleccionados.has(g)) {
-      generosSeleccionados.delete(g);
-      chip.classList.remove("sel");
-    } else {
-      generosSeleccionados.add(g);
-      chip.classList.add("sel");
-    }
-  };
-  genPicker.appendChild(chip);
+  const lista = catActual === "Todos"
+    ? TODOS_LOS_GENEROS
+    : (Reflect.get(GENEROS_POR_CATEGORIA, catActual) || TODOS_LOS_GENEROS);
 
-  // Botón en la barra superior de géneros
-  const gtab = document.createElement("button");
-  gtab.type = "button";
-  gtab.className = "gtab";
-  gtab.textContent = g;
-  gtab.onclick = () => {
+  lblGenBar.textContent = catActual === "Todos" ? "Géneros:" : `Géneros de ${catActual}:`;
+
+  const btnTodos = document.createElement("button");
+  btnTodos.type = "button";
+  btnTodos.className = "gtab act";
+  btnTodos.textContent = "Todos";
+  btnTodos.onclick = () => {
     document.querySelectorAll(".gtab").forEach(x => x.classList.remove("act"));
-    gtab.classList.add("act");
-    genActual = g;
+    btnTodos.classList.add("act");
+    genActual = "Todos";
     pintar();
   };
-  genTabs.appendChild(gtab);
-});
+  genTabs.appendChild(btnTodos);
+
+  lista.forEach(g => {
+    const gtab = document.createElement("button");
+    gtab.type = "button";
+    gtab.className = "gtab";
+    gtab.textContent = g;
+    gtab.onclick = () => {
+      document.querySelectorAll(".gtab").forEach(x => x.classList.remove("act"));
+      gtab.classList.add("act");
+      genActual = g;
+      pintar();
+    };
+    genTabs.appendChild(gtab);
+  });
+}
+
+// Actualizar los botones de géneros dentro del formulario según la categoría elegida
+function renderFormGeneros() {
+  const catElegida = inCat.value;
+  generosSeleccionados.clear();
+  genPicker.innerHTML = "";
+  lblFormGens.textContent = `Géneros de ${catElegida}:`;
+
+  const lista = Reflect.get(GENEROS_POR_CATEGORIA, catElegida) || TODOS_LOS_GENEROS;
+  lista.forEach(g => {
+    const chip = document.createElement("span");
+    chip.className = "gen-chip";
+    chip.textContent = g;
+    chip.onclick = () => {
+      if (generosSeleccionados.has(g)) {
+        generosSeleccionados.delete(g);
+        chip.classList.remove("sel");
+      } else {
+        generosSeleccionados.add(g);
+        chip.classList.add("sel");
+      }
+    };
+    genPicker.appendChild(chip);
+  });
+}
+
+inCat.onchange = renderFormGeneros;
+renderBarraGeneros();
+renderFormGeneros();
 
 // Control de Admin
 function esAdminActivo() {
@@ -253,7 +305,6 @@ document.getElementById("formAdmin").onsubmit = (e) => {
     alert("Correo no autorizado.");
   }
 };
-// Escuchar catálogo en tiempo real
 onValue(catRef, (snap) => {
   const data = snap.val();
   items = data ? Object.entries(data) : new Array();
@@ -348,17 +399,16 @@ function pintar() {
   });
 }
 
-// Filtros por categoría principal
 document.querySelectorAll(".tab").forEach((t) => {
   t.onclick = () => {
     document.querySelectorAll(".tab").forEach((x) => x.classList.remove("act"));
     t.classList.add("act");
     catActual = t.dataset.cat;
+    renderBarraGeneros();
     pintar();
   };
 });
 
-// Subir portada a Cloudinary
 async function subirPortada(archivo) {
   const fd = new FormData();
   fd.append("file", archivo);
@@ -369,12 +419,10 @@ async function subirPortada(archivo) {
   return data.secure_url || null;
 }
 
-// Modal agregar
 const modalAdd = document.getElementById("modalAdd");
 document.getElementById("btnAbrirAdd").onclick = () => {
   if (!esAdminActivo()) return;
-  generosSeleccionados.clear();
-  document.querySelectorAll(".gen-chip").forEach(c => c.classList.remove("sel"));
+  renderFormGeneros();
   modalAdd.style.display = "flex";
 };
 document.getElementById("btnCerrarAdd").onclick = () => (modalAdd.style.display = "none");
@@ -412,8 +460,7 @@ document.getElementById("formAdd").onsubmit = async (e) => {
       ts: Date.now()
     });
     e.target.reset();
-    generosSeleccionados.clear();
-    document.querySelectorAll(".gen-chip").forEach(c => c.classList.remove("sel"));
+    renderFormGeneros();
     modalAdd.style.display = "none";
   } catch (err) {
     alert("Error al guardar: " + err.message);

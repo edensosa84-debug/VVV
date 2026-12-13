@@ -1,364 +1,429 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Mi Catálogo - Anime, Dorama y YouTube</title>
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#8b5cf6">
-  <script>
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("sw.js");
-    }
-  </script>
-  <style>
-    :root{--bg:#0b0f19;--card:#151c2c;--prim:#8b5cf6;--prim-h:#7c3aed;--txt:#f8fafc;--sub:#94a3b8;--borde:#263248}
-    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--txt);margin:0;min-height:100dvh}
-    header{background:rgba(11,15,25,.95);border-bottom:1px solid var(--borde);padding:14px 18px;position:sticky;top:0;z-index:40;display:flex;justify-content:space-between;align-items:center;gap:10px}
-    .logo{font-size:19px;font-weight:800}
-    .logo span{color:var(--prim)}
-    .btn-add{background:var(--prim);color:#fff;border:0;padding:10px 16px;border-radius:22px;font-weight:700;font-size:13px;cursor:pointer}
-    .btn-add:hover{background:var(--prim-h)}
-    .tabs{display:flex;gap:8px;padding:12px 18px;overflow-x:auto;border-bottom:1px solid rgba(38,50,72,.6);max-width:1100px;margin:0 auto}
-    .tab{background:var(--card);color:var(--sub);border:1px solid var(--borde);padding:8px 16px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
-    .tab.activa,.tab:hover{background:var(--prim);color:#fff;border-color:var(--prim)}
-    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;padding:18px;max-width:1100px;margin:0 auto}
-    @media(min-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}}
-    .card{background:var(--card);border:1px solid var(--borde);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s}
-    .card:hover{transform:translateY(-4px);border-color:var(--prim)}
-    .foto-box{position:relative;aspect-ratio:3/4;background:#070a12;cursor:pointer;overflow:hidden}
-    .foto-box.yt{aspect-ratio:16/9}
-    .foto-box img{width:100%;height:100%;object-fit:cover;display:block}
-    .tag-cat{position:absolute;top:8px;left:8px;background:rgba(11,15,25,.85);padding:4px 8px;border-radius:6px;font-size:11px;font-weight:700;color:#e2e8f0}
-    .play-ico{position:absolute;inset:0;margin:auto;width:44px;height:44px;background:rgba(239,68,68,.9);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff}
-    .info{padding:11px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-    .nombre{font-size:14px;font-weight:700;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
-    .del{background:0;border:0;color:var(--sub);cursor:pointer;font-size:14px;padding:2px}
-    .del:hover{color:#ef4444}
-    .vacio{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--sub)}
-    .modal,.visor{position:fixed;inset:0;background:rgba(5,8,15,.92);backdrop-filter:blur(6px);display:none;justify-content:center;align-items:center;padding:16px;z-index:100;overflow-y:auto}
-    .box{background:var(--card);border:1px solid var(--borde);padding:24px;border-radius:16px;max-width:410px;width:100%}
-    .box h3{margin:0 0 14px;font-size:19px}
-    .campo{margin-bottom:13px}
-    .campo label{display:block;font-size:12px;color:var(--sub);margin-bottom:5px;font-weight:600}
-    .campo input,.campo select,.campo textarea{width:100%;padding:11px;background:#0b0f19;border:1px solid var(--borde);border-radius:10px;color:#fff;font-size:14px;font-family:inherit;outline:none}
-    .campo textarea{resize:vertical;min-height:95px;line-height:1.4}
-    .btn{width:100%;padding:12px;background:var(--prim);color:#fff;border:0;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer}
-    .btn-sec{background:#263248;margin-top:8px}
-    .ficha{background:var(--card);border:1px solid var(--borde);border-radius:18px;max-width:680px;width:100%;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.7);margin:auto}
-    .ficha-media{background:#05080f;display:flex;justify-content:center;align-items:center;position:relative}
-    .ficha-media img{max-width:100%;max-height:52dvh;object-fit:contain;display:block}
-    .ficha-media iframe{width:100%;aspect-ratio:16/9;border:0;display:block}
-    .btn-cerrar-ficha{position:absolute;top:12px;right:12px;background:rgba(15,23,42,.85);color:#fff;border:1px solid var(--borde);width:36px;height:36px;border-radius:50%;font-size:16px;cursor:pointer}
-    .ficha-cuerpo{padding:20px 22px}
-    .ficha-badge{display:inline-block;background:rgba(139,92,246,.2);color:#c4b5fd;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;margin-bottom:8px}
-    .ficha-titulo{margin:0 0 12px;font-size:22px;font-weight:800}
-    .ficha-sinopsis{font-size:14px;color:#cbd5e1;line-height:1.6;white-space:pre-wrap;background:#0b0f19;padding:14px;border-radius:12px;border:1px solid var(--borde);margin-bottom:14px}
-    .ficha-edit{display:none;margin-bottom:14px}
-    .ficha-edit textarea{width:100%;padding:12px;background:#0b0f19;border:1px solid var(--prim);border-radius:12px;color:#fff;font-size:14px;font-family:inherit;min-height:110px;line-height:1.5;outline:none}
-    .ficha-acciones{display:flex;gap:10px;flex-wrap:wrap}
-    .btn-sm{padding:10px 16px;border-radius:10px;font-size:13px;font-weight:700;border:0;cursor:pointer}
-    .btn-edit{background:#2563eb;color:#fff}
-    .btn-save{background:#16a34a;color:#fff}
-    .btn-close{background:#263248;color:#fff;margin-left:auto}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>MICATÁLOGO</title>
+<style>
+:root{--bg:#0f111a;--card:#181b28;--acc:#6366f1;--txt:#f8fafc;--sub:#94a3b8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
+.top{display:flex;justify-content:space-between;align-items:center;padding:18px 28px;border-bottom:1px solid #1e293b;flex-wrap:wrap;gap:12px}
+.logo{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:800;letter-spacing:.5px}
+.logo span{color:#facc15}
+.top-btns{display:flex;gap:10px;align-items:center}
+.btn{background:var(--acc);color:#fff;border:0;padding:9px 16px;border-radius:20px;font-weight:700;font-size:13px;cursor:pointer;transition:.2s}
+.btn:hover{opacity:.9}
+.btn-sec{background:#1e293b;color:#cbd5e1;border:1px solid #334155}
+.user-pill{font-size:12px;color:#a5b4fc;background:rgba(99,102,241,.15);padding:6px 12px;border-radius:16px;display:none}
+.filtros-wrap{padding:16px 28px 20px;display:flex;flex-direction:column;gap:10px}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tab,.gtab{background:#1e293b;color:#cbd5e1;border:1px solid #334155;padding:7px 15px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
+.gtab{padding:5px 12px;font-size:12px;background:#131622}
+.tab.act,.gtab.act{background:var(--acc);color:#fff;border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:20px;padding:0 28px 40px}
+.card{background:var(--card);border-radius:14px;overflow:hidden;border:1px solid #1e293b;transition:transform .2s;display:flex;flex-direction:column;cursor:pointer}
+.card:hover{transform:translateY(-4px);border-color:#334155}
+.portada{position:relative;aspect-ratio:2/3;background:#090a0f}
+.portada img{width:100%;height:100%;object-fit:cover;display:block}
+.badge{position:absolute;top:10px;left:10px;background:rgba(15,17,26,.85);color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:12px;backdrop-filter:blur(4px)}
+.card-body{padding:12px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.info{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tit{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tags-mini{display:flex;gap:4px;flex-wrap:wrap}
+.tag-pill{font-size:10px;background:rgba(99,102,241,.18);color:#c7d2fe;padding:2px 7px;border-radius:8px;font-weight:600}
+.sin-mini{font-size:12px;color:var(--sub);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4}
+
+#btnAbrirAdd, .btn-del { display: none; }
+body.es-admin #btnAbrirAdd,
+body.es-admin .btn-del,
+body.es-admin .user-pill { display: inline-flex; }
+
+.btn-del{background:0;border:0;color:#64748b;cursor:pointer;font-size:15px;padding:4px;border-radius:6px;flex-shrink:0}
+.btn-del:hover{color:#ef4444;background:rgba(239,68,68,.12)}
+.modal{position:fixed;inset:0;background:rgba(9,10,15,.85);display:none;justify-content:center;align-items:center;padding:16px;z-index:50;backdrop-filter:blur(4px);overflow-y:auto}
+.box{background:var(--card);border:1px solid #334155;padding:22px;border-radius:16px;width:100%;max-width:430px;max-height:92vh;overflow-y:auto}
+.box h3{margin-bottom:14px;font-size:18px}
+.box label{display:block;font-size:12px;color:var(--sub);margin-bottom:6px;font-weight:600}
+.box input,.box select,.box textarea{width:100%;padding:11px 12px;margin-bottom:12px;background:#0f111a;border:1px solid #334155;border-radius:10px;color:#fff;font-size:14px;outline:none;font-family:inherit}
+.box textarea{resize:vertical;min-height:80px}
+.gen-picker{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.gen-chip{background:#0f111a;border:1px solid #334155;color:#cbd5e1;padding:5px 11px;border-radius:14px;font-size:12px;font-weight:600;cursor:pointer;user-select:none}
+.gen-chip.sel{background:var(--acc);border-color:var(--acc);color:#fff}
+.box-btns{display:flex;gap:10px;margin-top:6px}
+.box-btns button{flex:1}
+.det-top{display:flex;gap:14px;margin-bottom:14px}
+.det-top img{width:110px;height:160px;object-fit:cover;border-radius:10px;flex-shrink:0}
+.det-sin{font-size:13px;color:#cbd5e1;line-height:1.5;margin-bottom:16px;white-space:pre-line}
+.vacio{grid-column:1/-1;text-align:center;color:var(--sub);padding:40px 10px;font-size:14px}
+</style>
 </head>
 <body>
 
-  <header>
-    <div class="logo">⭐ <span>MI</span>CATÁLOGO</div>
-    <button type="button" class="btn-add" id="btnAbrir">+ Agregar</button>
-  </header>
+<header class="top">
+  <div class="logo"><span>★</span> MICATÁLOGO</div>
+  <div class="top-btns">
+    <span class="user-pill" id="lblUser">edensosa84@gmail.com</span>
+    <button type="button" class="btn btn-sec" id="btnAdmin">🔑 Admin</button>
+    <button type="button" class="btn" id="btnAbrirAdd">+ Agregar</button>
+  </div>
+</header>
 
-  <nav class="tabs" id="barraTabs">
-    <button type="button" class="tab activa" data-cat="Todos">Todos</button>
+<div class="filtros-wrap">
+  <nav class="filtros" id="tabs">
+    <button type="button" class="tab act" data-cat="Todos">Todos</button>
     <button type="button" class="tab" data-cat="Anime">⛩️ Anime</button>
     <button type="button" class="tab" data-cat="Dorama">🎭 Dorama</button>
     <button type="button" class="tab" data-cat="Videos de YouTube">▶️ Videos de YouTube</button>
   </nav>
+  <nav class="filtros" id="genTabs"></nav>
+</div>
 
-  <main class="grid" id="grid"></main>
+<main class="grid" id="grid">
+  <div class="vacio">Cargando catálogo...</div>
+</main>
 
-  <div class="modal" id="modal">
-    <form class="box" id="formSubir">
-      <h3>Agregar al Catálogo</h3>
-      <div class="campo">
-        <label>Categoría</label>
-        <select id="inCat">
-          <option value="Anime">⛩️ Anime</option>
-          <option value="Dorama">🎭 Dorama</option>
-          <option value="Videos de YouTube">▶️ Videos de YouTube</option>
-        </select>
-      </div>
-      <div class="campo">
-        <label>Nombre de la serie o video</label>
-        <input type="text" id="inNombre" placeholder="Ej. Attack on Titan / Goblin" required>
-      </div>
-      <div class="campo" id="campoImagen">
-        <label>Subir imagen / portada</label>
-        <input type="file" id="inFile" accept="image/*">
-      </div>
-      <div class="campo" id="campoYoutube" style="display:none;">
-        <label>Enlace del video de YouTube</label>
-        <input type="url" id="inYt" placeholder="https://www.youtube...">
-      </div>
-      <div class="campo">
-        <label>Sinopsis / Descripción (opcional)</label>
-        <textarea id="inSinopsis" placeholder="Escribe de qué trata, capítulos vistos, notas..."></textarea>
-      </div>
+<!-- Modal Acceso Admin -->
+<div class="modal" id="modalAdmin">
+  <form class="box" id="formAdmin">
+    <h3>🔑 Acceso Administrador</h3>
+    <label>Ingresa tu correo autorizado:</label>
+    <input type="email" id="inEmailAdmin" placeholder="tu-correo@gmail.com" required>
+    <div class="box-btns">
+      <button type="button" class="btn btn-sec" id="btnCerrarAdmin">Cancelar</button>
+      <button type="submit" class="btn">Entrar</button>
+    </div>
+  </form>
+</div>
+
+<!-- Modal Agregar Elemento -->
+<div class="modal" id="modalAdd">
+  <form class="box" id="formAdd">
+    <h3>Agregar a Mi Catálogo</h3>
+    <label>Nombre del Anime, Dorama o Video:</label>
+    <input type="text" id="inTit" placeholder="Ej. Girlfriend" required>
+
+    <label>Categoría:</label>
+    <select id="inCat">
+      <option value="Anime">⛩️ Anime</option>
+      <option value="Dorama">🎭 Dorama</option>
+      <option value="Videos de YouTube">▶️ Videos de YouTube</option>
+    </select>
+
+    <label>Selecciona los Géneros:</label>
+    <div class="gen-picker" id="genPicker"></div>
+
+    <label>Sinopsis:</label>
+    <textarea id="inSin" placeholder="Escribe de qué trata..." required></textarea>
+
+    <label>Portada (Sube una imagen):</label>
+    <input type="file" id="inFileImg" accept="image/*" required>
+
+    <label>Enlace para ver (opcional):</label>
+    <input type="url" id="inLink" placeholder="https://...">
+
+    <div class="box-btns">
+      <button type="button" class="btn btn-sec" id="btnCerrarAdd">Cancelar</button>
       <button type="submit" class="btn" id="btnGuardar">Guardar</button>
-      <button type="button" class="btn btn-sec" id="btnCancelar">Cancelar</button>
-    </form>
+    </div>
+  </form>
+</div>
+
+<!-- Modal Ver Sinopsis y Detalles -->
+<div class="modal" id="modalDet">
+  <div class="box">
+    <div class="det-top">
+      <img id="detImg" src="" alt="">
+      <div>
+        <span class="tag-pill" id="detCat" style="display:inline-block;margin-bottom:6px"></span>
+        <h3 id="detTit" style="margin-bottom:8px"></h3>
+        <div class="tags-mini" id="detGens"></div>
+      </div>
+    </div>
+    <label>Sinopsis:</label>
+    <div class="det-sin" id="detSin"></div>
+    <div class="box-btns">
+      <button type="button" class="btn btn-sec" id="btnCerrarDet">Cerrar</button>
+      <a id="btnVerLink" href="#" target="_blank" class="btn" style="text-align:center;text-decoration:none;display:none">▶️ Ver ahora</a>
+    </div>
   </div>
+</div>
+<script type="module">
+const ADMIN_EMAIL = "edensosa84@gmail.com";
+const FB_URL = "https://chat-clase-f7b1a-default-rtdb" + ".firebaseio.com";
+const CLOUD_NAME = "b1x2v83x";
+const UPLOAD_PRESET = "chat_clase";
 
-  <div class="visor" id="visor">
-    <div class="ficha" id="fichaBox"></div>
-  </div>
+const GENEROS = new Array(
+  "Romance", "Acción", "Comedia", "Fantasía", "Drama",
+  "Escolar", "Suspenso", "Terror", "Vlogs", "Gaming", "Música"
+);
 
-  <script type="module">
-    const FB = "https://chat-clase-f7b1a-default-rtdb" + ".firebaseio.com";
-    const CL = "b1x2v83x", PR = "chat_clase";
+const cdn = "https://www.gstatic" + ".com/firebasejs/10.12.2/";
+const { initializeApp } = await import(cdn + "firebase-app.js");
+const { getDatabase, ref, push, remove, onValue } = await import(cdn + "firebase-database.js");
 
-    const grid = document.getElementById("grid");
-    const modal = document.getElementById("modal");
-    const visor = document.getElementById("visor");
-    const fichaBox = document.getElementById("fichaBox");
-    const inCat = document.getElementById("inCat");
-    const campoImagen = document.getElementById("campoImagen");
-    const campoYoutube = document.getElementById("campoYoutube");
+const app = initializeApp({ databaseURL: FB_URL });
+const db = getDatabase(app);
+const catRef = ref(db, "mi_catalogo");
 
-    let items = new Array();
-    let catActual = "Todos";
-    let itemAbiertoId = null;
+let items = new Array();
+let catActual = "Todos";
+let genActual = "Todos";
+let generosSeleccionados = new Set();
 
-    inCat.onchange = () => {
-      const esYt = inCat.value === "Videos de YouTube";
-      campoImagen.style.display = esYt ? "none" : "block";
-      campoYoutube.style.display = esYt ? "block" : "none";
-    };
+// Renderizar chips de géneros en el formulario y en la barra de filtros
+const genPicker = document.getElementById("genPicker");
+const genTabs = document.getElementById("genTabs");
 
-    const cdn = "https://www.gstatic" + ".com/firebasejs/10.12.2/";
-    const { initializeApp } = await import(cdn + "firebase-app.js");
-    const { getDatabase, ref, push, remove, update, onValue } = await import(cdn + "firebase-database.js");
+const btnGenTodos = document.createElement("button");
+btnGenTodos.type = "button";
+btnGenTodos.className = "gtab act";
+btnGenTodos.textContent = "Todos los géneros";
+btnGenTodos.onclick = () => {
+  document.querySelectorAll(".gtab").forEach(x => x.classList.remove("act"));
+  btnGenTodos.classList.add("act");
+  genActual = "Todos";
+  pintar();
+};
+genTabs.appendChild(btnGenTodos);
 
-    const db = getDatabase(initializeApp({ databaseURL: FB }));
-    const favRef = ref(db, "mis_favoritos");
-
-    onValue(favRef, (snap) => {
-      const data = snap.val();
-      items = data ? Object.entries(data).map((p) => ({ id: p.at(0), ...p.at(1) })).reverse() : new Array();
-      pintar();
-      if (itemAbiertoId) {
-        const actualizado = items.find((x) => x.id === itemAbiertoId);
-        if (actualizado) abrirFicha(actualizado);
-      }
-    });
-
-    const tabs = document.querySelectorAll(".tab");
-    tabs.forEach((t) => {
-      t.onclick = () => {
-        tabs.forEach((x) => x.classList.remove("activa"));
-        t.classList.add("activa");
-        catActual = t.dataset.cat;
-        pintar();
-      };
-    });
-
-    function extraerIdYt(url) {
-      const m = (url || "").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/);
-      return m ? m.at(1) : null;
+GENEROS.forEach(g => {
+  // Chip en el modal de subir
+  const chip = document.createElement("span");
+  chip.className = "gen-chip";
+  chip.textContent = g;
+  chip.onclick = () => {
+    if (generosSeleccionados.has(g)) {
+      generosSeleccionados.delete(g);
+      chip.classList.remove("sel");
+    } else {
+      generosSeleccionados.add(g);
+      chip.classList.add("sel");
     }
+  };
+  genPicker.appendChild(chip);
 
-    function pintar() {
-      grid.innerHTML = "";
-      const lista = items.filter((i) => catActual === "Todos" || i.cat === catActual);
+  // Botón en la barra superior de géneros
+  const gtab = document.createElement("button");
+  gtab.type = "button";
+  gtab.className = "gtab";
+  gtab.textContent = g;
+  gtab.onclick = () => {
+    document.querySelectorAll(".gtab").forEach(x => x.classList.remove("act"));
+    gtab.classList.add("act");
+    genActual = g;
+    pintar();
+  };
+  genTabs.appendChild(gtab);
+});
 
-      if (!lista.length) {
-        grid.innerHTML = `<div class="vacio">Aún no has guardado nada aquí. Pulsa <strong>+ Agregar</strong> para empezar.</div>`;
-        return;
-      }
+// Control de Admin
+function esAdminActivo() {
+  return (localStorage.getItem("catalogo_admin_email") || "").toLowerCase() === ADMIN_EMAIL;
+}
 
-      lista.forEach((item) => {
-        const esYt = item.cat === "Videos de YouTube";
-        const ytId = esYt ? extraerIdYt(item.url) : null;
-        const imgUrl = ytId ? ("https://img.youtube" + ".com/vi/" + ytId + "/hqdefault.jpg") : item.url;
+function actualizarUIAdmin() {
+  const activo = esAdminActivo();
+  document.body.classList.toggle("es-admin", activo);
+  document.getElementById("btnAdmin").textContent = activo ? "Salir Admin" : "🔑 Admin";
+  pintar();
+}
 
-        const card = document.createElement("article");
-        card.className = "card";
-        card.innerHTML = `
-          <div class="foto-box ${esYt ? "yt" : ""}">
-            <img src="${imgUrl}" alt="${esc(item.nombre)}" loading="lazy">
-            <span class="tag-cat">${esc(item.cat)}</span>
-            ${esYt ? '<div class="play-ico">▶</div>' : ""}
-          </div>
-          <div class="info">
-            <h4 class="nombre">${esc(item.nombre)}</h4>
-            <button type="button" class="del" title="Eliminar">🗑️</button>
-          </div>
-        `;
+const modalAdmin = document.getElementById("modalAdmin");
+document.getElementById("btnAdmin").onclick = () => {
+  if (esAdminActivo()) {
+    localStorage.removeItem("catalogo_admin_email");
+    actualizarUIAdmin();
+  } else {
+    document.getElementById("inEmailAdmin").value = "";
+    modalAdmin.style.display = "flex";
+  }
+};
+document.getElementById("btnCerrarAdmin").onclick = () => (modalAdmin.style.display = "none");
 
-        card.querySelector(".foto-box").onclick = () => abrirFicha(item);
-        card.querySelector(".nombre").onclick = () => abrirFicha(item);
-        card.querySelector(".del").onclick = () => {
-          if (confirm(`¿Eliminar "${item.nombre}"?`)) remove(ref(db, "mis_favoritos/" + item.id));
-        };
+document.getElementById("formAdmin").onsubmit = (e) => {
+  e.preventDefault();
+  const correo = document.getElementById("inEmailAdmin").value.trim().toLowerCase();
+  if (correo === ADMIN_EMAIL) {
+    localStorage.setItem("catalogo_admin_email", correo);
+    modalAdmin.style.display = "none";
+    actualizarUIAdmin();
+  } else {
+    alert("Correo no autorizado.");
+  }
+};
+// Escuchar catálogo en tiempo real
+onValue(catRef, (snap) => {
+  const data = snap.val();
+  items = data ? Object.entries(data) : new Array();
+  pintar();
+}, () => {
+  document.getElementById("grid").innerHTML = `<div class="vacio">⚠️ Error de conexión con Firebase.</div>`;
+});
 
-        grid.appendChild(card);
-      });
-    }
-    function abrirFicha(item) {
-      itemAbiertoId = item.id;
-      const esYt = item.cat === "Videos de YouTube";
-      const ytId = esYt ? extraerIdYt(item.url) : null;
-      let mediaHTML = "";
+const modalDet = document.getElementById("modalDet");
+document.getElementById("btnCerrarDet").onclick = () => (modalDet.style.display = "none");
 
-      if (ytId) {
-        const embed = "https://www.youtube" + ".com/embed/" + ytId + "?autoplay=1";
-        mediaHTML = `<iframe src="${embed}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
-      } else {
-        mediaHTML = `<img src="${item.url}" alt="${esc(item.nombre)}">`;
-      }
+function abrirDetalle(it) {
+  document.getElementById("detImg").src = it.img;
+  document.getElementById("detCat").textContent = it.cat;
+  document.getElementById("detTit").textContent = it.tit;
+  document.getElementById("detSin").textContent = it.sin || "Sin sinopsis disponible.";
 
-      const textoSinopsis = item.sinopsis && item.sinopsis.trim()
-        ? esc(item.sinopsis)
-        : "Sin descripción todavía. Pulsa '✏️ Editar sinopsis' para agregar notas o resumen.";
+  const detGens = document.getElementById("detGens");
+  detGens.innerHTML = "";
+  (it.generos || new Array()).forEach(g => {
+    const sp = document.createElement("span");
+    sp.className = "tag-pill";
+    sp.textContent = g;
+    detGens.appendChild(sp);
+  });
 
-      const btnDescargaHTML = !ytId
-        ? `<button type="button" class="btn-sm" id="btnDescargarImg" style="background:#0284c7;color:#fff;">⬇️ Descargar</button>`
-        : "";
+  const btnVer = document.getElementById("btnVerLink");
+  if (it.link) {
+    btnVer.href = it.link;
+    btnVer.style.display = "block";
+  } else {
+    btnVer.style.display = "none";
+  }
+  modalDet.style.display = "flex";
+}
 
-      fichaBox.innerHTML = `
-        <div class="ficha-media">
-          ${mediaHTML}
-          <button type="button" class="btn-cerrar-ficha" id="btnCerrarX" title="Cerrar">✕</button>
+function pintar() {
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+  const admin = esAdminActivo();
+
+  const filtrados = items.filter(par => {
+    const it = par.at(1);
+    const okCat = catActual === "Todos" || it.cat === catActual;
+    const okGen = genActual === "Todos" || (Array.isArray(it.generos) && it.generos.includes(genActual));
+    return okCat && okGen;
+  });
+
+  if (!filtrados.length) {
+    grid.innerHTML = `<div class="vacio">No hay elementos con estos filtros.</div>`;
+    return;
+  }
+
+  filtrados.forEach(par => {
+    const id = par.at(0);
+    const it = par.at(1);
+    const card = document.createElement("article");
+    card.className = "card";
+
+    const trashBtn = admin
+      ? `<button type="button" class="btn-del" title="Eliminar">🗑️</button>`
+      : "";
+
+    const gensHTML = (it.generos || new Array()).slice(0, 3).map(g => `<span class="tag-pill">${g}</span>`).join("");
+
+    card.innerHTML = `
+      <div class="portada">
+        <span class="badge">${it.cat}</span>
+        <img src="${it.img}" alt="${it.tit}" loading="lazy">
+      </div>
+      <div class="card-body">
+        <div class="info">
+          <div class="tit" title="${it.tit}">${it.tit}</div>
+          ${trashBtn}
         </div>
-        <div class="ficha-cuerpo">
-          <span class="ficha-badge">${esc(item.cat)}</span>
-          <h2 class="ficha-titulo">${esc(item.nombre)}</h2>
-          <div class="ficha-sinopsis" id="vistaSinopsis">${textoSinopsis}</div>
-          <div class="ficha-edit" id="cajaEditSinopsis">
-            <textarea id="txtEditSinopsis" placeholder="Escribe aquí la sinopsis, episodios vistos o descripción...">${esc(item.sinopsis || "")}</textarea>
-          </div>
-          <div class="ficha-acciones">
-            <button type="button" class="btn-sm btn-edit" id="btnActivarEdit">✏️ Editar sinopsis</button>
-            <button type="button" class="btn-sm btn-save" id="btnGuardarEdit" style="display:none;">💾 Guardar</button>
-            ${btnDescargaHTML}
-            <button type="button" class="btn-sm btn-close" id="btnCerrarBtn">Cerrar</button>
-          </div>
-        </div>
-      `;
+        ${gensHTML ? `<div class="tags-mini">${gensHTML}</div>` : ""}
+        ${it.sin ? `<div class="sin-mini">${it.sin}</div>` : ""}
+      </div>
+    `;
 
-      const cerrar = () => {
-        fichaBox.innerHTML = "";
-        visor.style.display = "none";
-        itemAbiertoId = null;
+    card.onclick = () => abrirDetalle(it);
+
+    const del = card.querySelector(".btn-del");
+    if (del) {
+      del.onclick = (e) => {
+        e.stopPropagation();
+        if (confirm(`¿Eliminar "${it.tit}"?`)) remove(ref(db, `mi_catalogo/${id}`));
       };
-
-      document.getElementById("btnCerrarX").onclick = cerrar;
-      document.getElementById("btnCerrarBtn").onclick = cerrar;
-
-      const btnDesc = document.getElementById("btnDescargarImg");
-      if (btnDesc) {
-        btnDesc.onclick = async () => {
-          btnDesc.disabled = true;
-          btnDesc.textContent = "⏳ Bajando...";
-          try {
-            const resp = await fetch(item.url);
-            const blob = await resp.blob();
-            const link = document.createElement("a");
-            link.href = URL.createObjectURL(blob);
-            link.download = (item.nombre || "imagen").replace(/[^a-z0-9]/gi, "_") + ".jpg";
-            link.click();
-            URL.revokeObjectURL(link.href);
-          } catch {
-            window.open(item.url, "_blank");
-          } finally {
-            btnDesc.disabled = false;
-            btnDesc.textContent = "⬇️ Descargar";
-          }
-        };
-      }
-
-      const btnEdit = document.getElementById("btnActivarEdit");
-      const btnSave = document.getElementById("btnGuardarEdit");
-      const vistaSin = document.getElementById("vistaSinopsis");
-      const cajaEdit = document.getElementById("cajaEditSinopsis");
-
-      btnEdit.onclick = () => {
-        vistaSin.style.display = "none";
-        cajaEdit.style.display = "block";
-        btnEdit.style.display = "none";
-        btnSave.style.display = "inline-block";
-        document.getElementById("txtEditSinopsis").focus();
-      };
-
-      btnSave.onclick = async () => {
-        const nuevaSinopsis = document.getElementById("txtEditSinopsis").value.trim();
-        btnSave.disabled = true;
-        btnSave.textContent = "Guardando...";
-        await update(ref(db, "mis_favoritos/" + item.id), { sinopsis: nuevaSinopsis });
-      };
-
-      visor.style.display = "flex";
     }
 
-    visor.onclick = (e) => {
-      if (e.target === visor) {
-        fichaBox.innerHTML = "";
-        visor.style.display = "none";
-        itemAbiertoId = null;
-      }
-    };
+    grid.appendChild(card);
+  });
+}
 
-    document.getElementById("btnAbrir").onclick = () => (modal.style.display = "flex");
-    document.getElementById("btnCancelar").onclick = () => (modal.style.display = "none");
+// Filtros por categoría principal
+document.querySelectorAll(".tab").forEach((t) => {
+  t.onclick = () => {
+    document.querySelectorAll(".tab").forEach((x) => x.classList.remove("act"));
+    t.classList.add("act");
+    catActual = t.dataset.cat;
+    pintar();
+  };
+});
 
-    document.getElementById("formSubir").onsubmit = async (e) => {
-      e.preventDefault();
-      const cat = inCat.value;
-      const nombre = document.getElementById("inNombre").value.trim();
-      const sinopsis = document.getElementById("inSinopsis").value.trim();
-      const btn = document.getElementById("btnGuardar");
-      btn.disabled = true;
+// Subir portada a Cloudinary
+async function subirPortada(archivo) {
+  const fd = new FormData();
+  fd.append("file", archivo);
+  fd.append("upload_preset", UPLOAD_PRESET);
+  const host = "api.cloudinary" + ".com";
+  const res = await fetch(`https://${host}/v1_1/${CLOUD_NAME}/image/upload`, { method: "POST", body: fd });
+  const data = await res.json();
+  return data.secure_url || null;
+}
 
-      try {
-        let urlFinal = "";
-        if (cat === "Videos de YouTube") {
-          urlFinal = document.getElementById("inYt").value.trim();
-          if (!extraerIdYt(urlFinal)) throw new Error("Pega un enlace válido de YouTube.");
-        } else {
-          const archivo = document.getElementById("inFile").files.item(0);
-          if (!archivo) throw new Error("Selecciona una imagen.");
-          btn.textContent = "⏳ Subiendo imagen...";
-          const fd = new FormData();
-          fd.append("file", archivo);
-          fd.append("upload_preset", PR);
-          fd.append("folder", "mis_favoritos_series");
-          const host = "api.cloudinary" + ".com";
-          const r = await fetch(`https://${host}/v1_1/${CL}/image/upload`, { method: "POST", body: fd });
-          const res = await r.json();
-          if (!res.secure_url) throw new Error(res.error?.message || "Error al subir");
-          urlFinal = res.secure_url;
-        }
+// Modal agregar
+const modalAdd = document.getElementById("modalAdd");
+document.getElementById("btnAbrirAdd").onclick = () => {
+  if (!esAdminActivo()) return;
+  generosSeleccionados.clear();
+  document.querySelectorAll(".gen-chip").forEach(c => c.classList.remove("sel"));
+  modalAdd.style.display = "flex";
+};
+document.getElementById("btnCerrarAdd").onclick = () => (modalAdd.style.display = "none");
 
-        await push(favRef, { cat, nombre, sinopsis, url: urlFinal });
-        document.getElementById("formSubir").reset();
-        inCat.onchange();
-        modal.style.display = "none";
-      } catch (err) {
-        alert(err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Guardar";
-      }
-    };
+document.getElementById("formAdd").onsubmit = async (e) => {
+  e.preventDefault();
+  if (!esAdminActivo()) return alert("No autorizado.");
 
-    function esc(s) {
-      const p = document.createElement("p");
-      p.textContent = s;
-      return p.innerHTML;
-    }
-  </script>
+  const tit = document.getElementById("inTit").value.trim();
+  const cat = document.getElementById("inCat").value;
+  const sin = document.getElementById("inSin").value.trim();
+  const archivo = document.getElementById("inFileImg").files.item(0);
+  const link = document.getElementById("inLink").value.trim();
+  const btnGuardar = document.getElementById("btnGuardar");
+
+  if (!archivo) {
+    alert("Selecciona una imagen para la portada.");
+    return;
+  }
+
+  btnGuardar.disabled = true;
+  btnGuardar.textContent = "⏳ Subiendo...";
+
+  try {
+    const imgUrl = await subirPortada(archivo);
+    if (!imgUrl) throw new Error("No se pudo subir la imagen.");
+
+    await push(catRef, {
+      tit,
+      cat,
+      generos: Array.from(generosSeleccionados),
+      sin,
+      img: imgUrl,
+      link,
+      ts: Date.now()
+    });
+    e.target.reset();
+    generosSeleccionados.clear();
+    document.querySelectorAll(".gen-chip").forEach(c => c.classList.remove("sel"));
+    modalAdd.style.display = "none";
+  } catch (err) {
+    alert("Error al guardar: " + err.message);
+  } finally {
+    btnGuardar.disabled = false;
+    btnGuardar.textContent = "Guardar";
+  }
+};
+
+actualizarUIAdmin();
+</script>
 </body>
 </html>

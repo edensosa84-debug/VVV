@@ -12,10 +12,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 @media(min-width:768px){.top{padding:18px 28px}}
 .logo{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:800;letter-spacing:.5px}
 .logo span{color:#facc15}
-.top-btns{display:flex;gap:8px;align-items:center}
+.top-btns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .btn{background:var(--acc);color:#fff;border:0;padding:8px 14px;border-radius:20px;font-weight:700;font-size:12px;cursor:pointer;transition:.2s}
 .btn:hover{opacity:.9}
 .btn-sec{background:#1e293b;color:#cbd5e1;border:1px solid #334155}
+.btn-warn{background:rgba(250,204,21,.15);color:#fde047;border:1px solid rgba(250,204,21,.35)}
+.btn-danger{background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid rgba(239,68,68,.35)}
 .user-pill{font-size:11px;color:#a5b4fc;background:rgba(99,102,241,.15);padding:5px 10px;border-radius:16px;display:none}
 .filtros-wrap{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;max-width:1280px;margin:0 auto}
 @media(min-width:768px){.filtros-wrap{padding:16px 28px 20px;gap:12px}}
@@ -28,6 +30,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .tab,.gtab{background:#1e293b;color:#cbd5e1;border:1px solid #334155;padding:7px 14px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;transition:.2s;white-space:nowrap;flex-shrink:0}
 .gtab{padding:5px 12px;font-size:12px;background:#181b28}
 .tab.act,.gtab.act{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tab[data-cat="Favoritos"].act{background:#e11d48;border-color:#e11d48}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 16px 36px;max-width:1280px;margin:0 auto}
 @media(min-width:540px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
 @media(min-width:768px){.grid{grid-template-columns:repeat(auto-fill,minmax(175px,205px));justify-content:start;gap:18px;padding:0 28px 40px}}
@@ -35,44 +38,114 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .card:hover{transform:translateY(-4px);border-color:#334155}
 .portada{position:relative;aspect-ratio:2/3;max-height:260px;background:#090a0f;overflow:hidden}
 .portada img{width:100%;height:100%;object-fit:cover;display:block}
-.badge{position:absolute;top:8px;left:8px;background:rgba(15,17,26,.85);color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:10px;backdrop-filter:blur(4px);max-width:85%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{position:absolute;top:8px;left:8px;background:rgba(15,17,26,.85);color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:10px;backdrop-filter:blur(4px);max-width:65%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fav-btn{position:absolute;top:8px;right:8px;background:rgba(15,17,26,.82);color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:4px;backdrop-filter:blur(4px);transition:transform .15s}
+.fav-btn:active{transform:scale(.9)}
+.fav-btn.activo{background:rgba(225,29,72,.92);border-color:#fb7185}
 .card-body{padding:10px 11px;display:flex;flex-direction:column;gap:5px;flex:1}
-.info{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.info{display:flex;justify-content:space-between;align-items:center;gap:4px}
 .tit{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-actions{display:flex;align-items:center;gap:2px;flex-shrink:0}
 .tags-mini{display:flex;gap:4px;flex-wrap:wrap}
 .tag-pill{font-size:9px;background:rgba(99,102,241,.18);color:#c7d2fe;padding:2px 6px;border-radius:6px;font-weight:600}
 .sin-mini{font-size:11px;color:var(--sub);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35}
 
-#btnAbrirAdd, .btn-del { display: none; }
+#btnAbrirAdd, .btn-del, .btn-edit, .admin-only { display: none; }
 body.es-admin #btnAbrirAdd,
 body.es-admin .btn-del,
-body.es-admin .user-pill { display: inline-flex; }
+body.es-admin .btn-edit,
+body.es-admin .user-pill,
+body.es-admin .admin-only { display: inline-flex; }
 
-.btn-del{background:0;border:0;color:#64748b;cursor:pointer;font-size:14px;padding:3px;border-radius:6px;flex-shrink:0}
+.btn-del,.btn-edit{background:0;border:0;color:#64748b;cursor:pointer;font-size:14px;padding:3px;border-radius:6px}
 .btn-del:hover{color:#ef4444;background:rgba(239,68,68,.12)}
-.modal{position:fixed;inset:0;background:rgba(9,10,15,.85);display:none;justify-content:center;align-items:center;padding:14px;z-index:50;backdrop-filter:blur(4px);overflow-y:auto}
+.btn-edit:hover{color:#38bdf8;background:rgba(56,189,248,.12)}
+.modal{position:fixed;inset:0;background:rgba(9,10,15,.92);display:none;justify-content:center;align-items:center;padding:14px;z-index:50;backdrop-filter:blur(6px);overflow-y:auto}
+.lock-screen{z-index:200;background:rgba(9,10,15,.98)}
 .box{background:var(--card);border:1px solid #334155;padding:20px;border-radius:16px;width:100%;max-width:420px;max-height:90vh;overflow-y:auto}
-.box h3{margin-bottom:12px;font-size:17px}
+.box h3{margin-bottom:10px;font-size:17px}
+.box p{font-size:12px;color:var(--sub);margin-bottom:14px;line-height:1.4}
 .box label{display:block;font-size:12px;color:var(--sub);margin-bottom:5px;font-weight:600}
 .box input,.box select,.box textarea{width:100%;padding:10px 12px;margin-bottom:12px;background:#0f111a;border:1px solid #334155;border-radius:10px;color:#fff;font-size:14px;outline:none;font-family:inherit}
 .box textarea{resize:vertical;min-height:76px}
 .gen-picker{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .gen-chip{background:#0f111a;border:1px solid #334155;color:#cbd5e1;padding:5px 10px;border-radius:14px;font-size:11px;font-weight:600;cursor:pointer;user-select:none}
 .gen-chip.sel{background:var(--acc);border-color:var(--acc);color:#fff}
-.box-btns{display:flex;gap:10px;margin-top:6px}
-.box-btns button{flex:1}
+.box-btns{display:flex;gap:10px;margin-top:6px;flex-wrap:wrap}
+.box-btns button,.box-btns a{flex:1}
 .det-top{display:flex;gap:12px;margin-bottom:12px;align-items:flex-start}
 .det-top img{width:95px;height:140px;object-fit:cover;border-radius:10px;flex-shrink:0}
 .det-sin{font-size:13px;color:#cbd5e1;line-height:1.5;margin-bottom:16px;white-space:pre-line}
+.link-reset{background:0;border:0;color:#818cf8;font-size:12px;text-decoration:underline;cursor:pointer;margin-top:12px;display:inline-block}
 .vacio{grid-column:1/-1;text-align:center;color:var(--sub);padding:40px 10px;font-size:14px}
 </style>
 </head>
 <body>
 
+<!-- Pantalla de Bloqueo por Contraseña -->
+<div class="modal lock-screen" id="modalLock">
+  <form class="box" id="formLock" style="text-align:center">
+    <h3>🔒 Catálogo Protegido</h3>
+    <p id="lblLockInfo">Ingresa la contraseña para ver el contenido.</p>
+    <input type="password" id="inPassUnlock" placeholder="Escribe tu contraseña..." required>
+    <button type="submit" class="btn" style="width:100%;padding:11px">Desbloquear</button>
+    <button type="button" class="link-reset" id="btnAbrirReset">¿Olvidaste tu contraseña? Restablecer</button>
+  </form>
+</div>
+
+<!-- Modal Restablecer Contraseña -->
+<div class="modal lock-screen" id="modalReset">
+  <form class="box" id="formReset">
+    <h3>🔄 Restablecer Contraseña</h3>
+    <p id="lblPreguntaReset">Responde tu pregunta o correo de recuperación:</p>
+    <input type="text" id="inRespuestaReset" placeholder="Tu respuesta o correo de respaldo" required>
+    <label>Nueva contraseña:</label>
+    <input type="password" id="inNuevaPassReset" placeholder="Escribe la nueva contraseña" required>
+    <div class="box-btns">
+      <button type="button" class="btn btn-sec" id="btnCancelarReset">Volver</button>
+      <button type="submit" class="btn">Guardar nueva clave</button>
+    </div>
+  </form>
+</div>
+
+<!-- Modal Configuración del Candadito (🔒) -->
+<div class="modal" id="modalConfig">
+  <form class="box" id="formConfig">
+    <h3>🔒 Seguridad y Contraseña</h3>
+    <p>Protege el acceso a la página con una contraseña y un dato de respaldo por si la olvidas.</p>
+
+    <div id="boxLockRapido" style="display:none;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid #334155">
+      <button type="button" class="btn btn-warn" id="btnBloquearAhora" style="width:100%;padding:10px">🔒 Bloquear pantalla ahora</button>
+    </div>
+
+    <label>Alcance del bloqueo:</label>
+    <select id="selTipoLock">
+      <option value="local">📱 Solo en este dispositivo</option>
+      <option value="global" class="admin-only">🌐 Global para todos los visitantes (Admin)</option>
+    </select>
+
+    <label>Nueva contraseña:</label>
+    <input type="password" id="inConfigPass" placeholder="Ej. 1234 o miClaveSecreta" required>
+
+    <label>Pregunta o correo de recuperación (por si la olvidas):</label>
+    <input type="text" id="inConfigRecup" placeholder="Ej. mi-correo@gmail.com o nombre de mascota" required>
+
+    <div class="box-btns">
+      <button type="button" class="btn btn-sec" id="btnCerrarConfig">Cancelar</button>
+      <button type="submit" class="btn">Guardar Clave</button>
+    </div>
+
+    <div id="boxQuitarLock" style="display:none;margin-top:12px;border-top:1px solid #334155;padding-top:12px">
+      <button type="button" class="btn btn-danger" id="btnQuitarLock" style="width:100%">🔓 Quitar contraseña actual</button>
+    </div>
+  </form>
+</div>
+
 <header class="top">
   <div class="logo"><span>★</span> MICATÁLOGO</div>
   <div class="top-btns">
     <span class="user-pill" id="lblUser">edensosa84@gmail.com</span>
+    <button type="button" class="btn btn-sec" id="btnConfig" title="Contraseña y Bloqueo">🔒</button>
     <button type="button" class="btn btn-sec" id="btnAdmin">🔑 Admin</button>
     <button type="button" class="btn" id="btnAbrirAdd">+ Agregar</button>
   </div>
@@ -81,6 +154,7 @@ body.es-admin .user-pill { display: inline-flex; }
 <div class="filtros-wrap">
   <nav class="filtros" id="tabs">
     <button type="button" class="tab act" data-cat="Todos">Todos</button>
+    <button type="button" class="tab" data-cat="Favoritos" id="tabFavs">❤️ Favoritos (0)</button>
     <button type="button" class="tab" data-cat="Anime">⛩️ Anime</button>
     <button type="button" class="tab" data-cat="Dorama">🎭 Dorama</button>
     <button type="button" class="tab" data-cat="Películas">🎬 Películas</button>
@@ -112,10 +186,10 @@ body.es-admin .user-pill { display: inline-flex; }
   </form>
 </div>
 
-<!-- Modal Agregar Elemento -->
+<!-- Modal Agregar / Editar Elemento (Solo Admin) -->
 <div class="modal" id="modalAdd">
   <form class="box" id="formAdd">
-    <h3>Agregar a Mi Catálogo</h3>
+    <h3 id="titModalAdd">Agregar a Mi Catálogo</h3>
     <label>Nombre del Anime, Dorama, Película o Video:</label>
     <input type="text" id="inTit" placeholder="Ej. Girlfriend" required>
 
@@ -133,7 +207,7 @@ body.es-admin .user-pill { display: inline-flex; }
     <label>Sinopsis:</label>
     <textarea id="inSin" placeholder="Escribe de qué trata..." required></textarea>
 
-    <label>Portada (Sube una imagen):</label>
+    <label id="lblPortadaFile">Portada (Sube una imagen):</label>
     <input type="file" id="inFileImg" accept="image/*" required>
 
     <label>Enlace para ver (opcional):</label>
@@ -161,6 +235,9 @@ body.es-admin .user-pill { display: inline-flex; }
     <div class="det-sin" id="detSin"></div>
     <div class="box-btns">
       <button type="button" class="btn btn-sec" id="btnCerrarDet">Cerrar</button>
+      <button type="button" class="btn btn-sec" id="btnDetFav">🤍 Favorito</button>
+      <button type="button" class="btn btn-sec admin-only" id="btnDetEdit" style="justify-content:center">✏️ Editar</button>
+      <button type="button" class="btn btn-sec admin-only" id="btnResetLikes" style="justify-content:center">🔄 Reset Likes</button>
       <a id="btnVerLink" href="#" target="_blank" class="btn" style="text-align:center;text-decoration:none;display:none">▶️ Ver ahora</a>
     </div>
   </div>
@@ -171,28 +248,179 @@ const FB_URL = "https://chat-clase-f7b1a-default-rtdb" + ".firebaseio.com";
 const CLOUD_NAME = "b1x2v83x";
 const UPLOAD_PRESET = "chat_clase";
 
-// Géneros separados específicamente para cada categoría
+let userDeviceId = localStorage.getItem("catalogo_user_uid");
+if (!userDeviceId) {
+  userDeviceId = "usr_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+  localStorage.setItem("catalogo_user_uid", userDeviceId);
+}
+
 const GENEROS_POR_CATEGORIA = {
-  "Anime": ["Shonen", "Shojo", "Isekai", "Romance", "Acción", "Fantasía", "Comedia", "Escolar", "Slice of Life", "Seinen", "Mecha", "Terror", "Sobrenatural"],
-  "Dorama": ["Romance", "Melodrama", "Comedia Romántica", "Histórico", "Suspenso", "Escolar", "Fantasía", "Drama Familiar", "Acción", "Médico", "Legal"],
-  "Películas": ["Acción", "Terror", "Comedia", "Romance", "Ciencia Ficción", "Suspenso", "Drama", "Aventura", "Animación", "Fantasía", "Crimen", "Misterio"],
-  "Videos de YouTube": ["Vlogs", "Gaming", "Música", "Tutoriales", "Comedia", "Reseñas", "Podcast", "Curiosidades", "Storytime", "Tecnología"]
+  "Anime": [
+    "Gender Bender", "Cambio de Cuerpo", "Isekai", "Reencarnación", "Shonen", "Shojo",
+    "Romance", "Harén", "Harén Inverso", "Acción", "Fantasía", "Comedia", "Escolar",
+    "Slice of Life", "Seinen", "Josei", "Psicológico", "Terror", "Sobrenatural",
+    "Magia", "Superpoderes", "Viajes en el Tiempo", "Venganza", "Mecha", "Deportes",
+    "Misterio", "Suspenso", "BL (Boys Love)", "GL (Girls Love)", "Post-Apocalíptico"
+  ],
+  "Dorama": [
+    "Cambio de Cuerpo", "Gender Bender", "Romance", "Comedia Romántica", "Melodrama",
+    "Venganza", "Viajes en el Tiempo", "Reencarnación", "Fantasía", "Histórico",
+    "Escolar", "Suspenso", "Misterio", "Acción", "Drama Familiar", "Médico",
+    "Legal", "Oficina / CEO", "Psicológico", "Zombis", "Thriller", "BL", "GL", "Musical"
+  ],
+  "Películas": [
+    "Cambio de Cuerpo", "Gender Bender", "Acción", "Terror", "Comedia", "Romance",
+    "Ciencia Ficción", "Suspenso", "Drama", "Aventura", "Animación", "Fantasía",
+    "Crimen", "Misterio", "Viajes en el Tiempo", "Superhéroes", "Psicológico",
+    "Zombis / Apocalipsis", "Musical", "Documental", "Familiar", "Guerra", "Western"
+  ],
+  "Videos de YouTube": [
+    "Vlogs", "Gaming", "Música", "Reseñas", "Top / Rankings", "Comedia",
+    "Storytime", "Curiosidades", "Tutoriales", "Podcast", "Reacciones",
+    "Anime / Doramas", "Terror / Misterio", "Tecnología", "Retos", "Edits / AMV"
+  ]
 };
 
 const TODOS_LOS_GENEROS = Array.from(new Set(Object.values(GENEROS_POR_CATEGORIA).flat()));
 
 const cdn = "https://www.gstatic" + ".com/firebasejs/10.12.2/";
 const { initializeApp } = await import(cdn + "firebase-app.js");
-const { getDatabase, ref, push, remove, onValue } = await import(cdn + "firebase-database.js");
+const { getDatabase, ref, push, remove, update, set, onValue } = await import(cdn + "firebase-database.js");
 
 const app = initializeApp({ databaseURL: FB_URL });
 const db = getDatabase(app);
 const catRef = ref(db, "mi_catalogo");
+const lockGlobalRef = ref(db, "mi_catalogo_seguridad");
+
+let globalLockData = null;
+
+function verificarBloqueo() {
+  const modalLock = document.getElementById("modalLock");
+  const localData = JSON.parse(localStorage.getItem("catalogo_lock_local") || "null");
+  const lockActivo = (globalLockData && globalLockData.pass)
+    ? { ...globalLockData, tipo: "global" }
+    : (localData && localData.pass ? { ...localData, tipo: "local" } : null);
+
+  if (!lockActivo) {
+    modalLock.style.display = "none";
+    document.getElementById("boxQuitarLock").style.display = "none";
+    document.getElementById("boxLockRapido").style.display = "none";
+    return;
+  }
+
+  document.getElementById("boxQuitarLock").style.display = "block";
+  document.getElementById("boxLockRapido").style.display = "block";
+  const desbloqueadoSesion = sessionStorage.getItem("catalogo_unlocked") === lockActivo.pass;
+  modalLock.style.display = desbloqueadoSesion ? "none" : "flex";
+}
+
+onValue(lockGlobalRef, (snap) => {
+  globalLockData = snap.val();
+  verificarBloqueo();
+});
+verificarBloqueo();
+
+document.getElementById("formLock").onsubmit = (e) => {
+  e.preventDefault();
+  const ing = document.getElementById("inPassUnlock").value;
+  const localData = JSON.parse(localStorage.getItem("catalogo_lock_local") || "null");
+  const lockActivo = (globalLockData && globalLockData.pass) ? globalLockData : localData;
+
+  if (lockActivo && ing === lockActivo.pass) {
+    sessionStorage.setItem("catalogo_unlocked", lockActivo.pass);
+    document.getElementById("inPassUnlock").value = "";
+    document.getElementById("modalLock").style.display = "none";
+  } else {
+    alert("Contraseña incorrecta.");
+  }
+};
+
+const modalReset = document.getElementById("modalReset");
+document.getElementById("btnAbrirReset").onclick = () => {
+  const localData = JSON.parse(localStorage.getItem("catalogo_lock_local") || "null");
+  const lockActivo = (globalLockData && globalLockData.pass) ? globalLockData : localData;
+  document.getElementById("lblPreguntaReset").textContent = lockActivo?.recup
+    ? "Ingresa tu dato/correo de recuperación registrado:"
+    : "Ingresa el correo de administrador para restablecer:";
+  modalReset.style.display = "flex";
+};
+document.getElementById("btnCancelarReset").onclick = () => (modalReset.style.display = "none");
+
+document.getElementById("formReset").onsubmit = async (e) => {
+  e.preventDefault();
+  const resp = document.getElementById("inRespuestaReset").value.trim().toLowerCase();
+  const nuevaPass = document.getElementById("inNuevaPassReset").value.trim();
+  const localData = JSON.parse(localStorage.getItem("catalogo_lock_local") || "null");
+  const esGlobal = Boolean(globalLockData && globalLockData.pass);
+  const lockActivo = esGlobal ? globalLockData : localData;
+
+  const esperado = (lockActivo?.recup || ADMIN_EMAIL).trim().toLowerCase();
+  if (resp === esperado || resp === ADMIN_EMAIL) {
+    if (esGlobal) {
+      await set(lockGlobalRef, { pass: nuevaPass, recup: lockActivo.recup || ADMIN_EMAIL });
+    } else {
+      localStorage.setItem("catalogo_lock_local", JSON.stringify({ pass: nuevaPass, recup: lockActivo.recup }));
+    }
+    sessionStorage.setItem("catalogo_unlocked", nuevaPass);
+    e.target.reset();
+    modalReset.style.display = "none";
+    document.getElementById("modalLock").style.display = "none";
+    alert("Contraseña restablecida correctamente.");
+  } else {
+    alert("El dato de recuperación no coincide.");
+  }
+};
+const modalConfig = document.getElementById("modalConfig");
+document.getElementById("btnConfig").onclick = () => {
+  verificarBloqueo();
+  modalConfig.style.display = "flex";
+};
+document.getElementById("btnCerrarConfig").onclick = () => (modalConfig.style.display = "none");
+
+document.getElementById("btnBloquearAhora").onclick = () => {
+  sessionStorage.removeItem("catalogo_unlocked");
+  modalConfig.style.display = "none";
+  verificarBloqueo();
+};
+
+document.getElementById("formConfig").onsubmit = async (e) => {
+  e.preventDefault();
+  const tipo = document.getElementById("selTipoLock").value;
+  const pass = document.getElementById("inConfigPass").value.trim();
+  const recup = document.getElementById("inConfigRecup").value.trim();
+
+  if (tipo === "global") {
+    if (!esAdminActivo()) return alert("Solo el administrador puede activar bloqueo global.");
+    await set(lockGlobalRef, { pass, recup });
+  } else {
+    localStorage.setItem("catalogo_lock_local", JSON.stringify({ pass, recup }));
+  }
+
+  sessionStorage.setItem("catalogo_unlocked", pass);
+  e.target.reset();
+  modalConfig.style.display = "none";
+  verificarBloqueo();
+  alert("Contraseña guardada y activada.");
+};
+
+document.getElementById("btnQuitarLock").onclick = async () => {
+  if (!confirm("¿Quitar la contraseña de protección?")) return;
+  if (globalLockData && globalLockData.pass) {
+    if (!esAdminActivo()) return alert("Solo el administrador puede quitar el bloqueo global.");
+    await set(lockGlobalRef, null);
+  }
+  localStorage.removeItem("catalogo_lock_local");
+  sessionStorage.removeItem("catalogo_unlocked");
+  modalConfig.style.display = "none";
+  verificarBloqueo();
+};
 
 let items = new Array();
 let catActual = "Todos";
 let genActual = "Todos";
 let generosSeleccionados = new Set();
+let editandoId = null;
+let editandoImgActual = "";
 
 const genPicker = document.getElementById("genPicker");
 const genTabs = document.getElementById("genTabs");
@@ -200,19 +428,53 @@ const inCat = document.getElementById("inCat");
 const lblFormGens = document.getElementById("lblFormGens");
 const lblGenBar = document.getElementById("lblGenBar");
 
-document.getElementById("btnScrollIzq").onclick = () => genTabs.scrollBy({ left: -220, behavior: "smooth" });
-document.getElementById("btnScrollDer").onclick = () => genTabs.scrollBy({ left: 220, behavior: "smooth" });
+const extraGenBox = document.createElement("div");
+extraGenBox.style.cssText = "display:flex;gap:6px;margin-bottom:12px;";
+extraGenBox.innerHTML = `
+  <input type="text" id="inNuevoGen" placeholder="¿Falta alguno? Escríbelo aquí..." style="margin-bottom:0;flex:1;padding:8px 10px;font-size:12px;">
+  <button type="button" id="btnAddGenCustom" class="btn btn-sec" style="padding:8px 12px;font-size:12px;">+ Añadir</button>
+`;
+genPicker.insertAdjacentElement("afterend", extraGenBox);
 
-// Actualizar la barra superior de géneros según la categoría seleccionada
+function crearChipGenero(g, seleccionado = false) {
+  const chip = document.createElement("span");
+  chip.className = "gen-chip" + (seleccionado ? " sel" : "");
+  chip.textContent = g;
+  chip.onclick = () => {
+    if (generosSeleccionados.has(g)) {
+      generosSeleccionados.delete(g);
+      chip.classList.remove("sel");
+    } else {
+      generosSeleccionados.add(g);
+      chip.classList.add("sel");
+    }
+  };
+  return chip;
+}
+
+document.getElementById("btnAddGenCustom").onclick = () => {
+  const inp = document.getElementById("inNuevoGen");
+  const val = inp.value.trim();
+  if (!val) return;
+  generosSeleccionados.add(val);
+  genPicker.appendChild(crearChipGenero(val, true));
+  inp.value = "";
+};
+
+document.getElementById("btnScrollIzq").onclick = () => genTabs.scrollBy({ left: -240, behavior: "smooth" });
+document.getElementById("btnScrollDer").onclick = () => genTabs.scrollBy({ left: 240, behavior: "smooth" });
+
 function renderBarraGeneros() {
   genTabs.innerHTML = "";
   genActual = "Todos";
 
-  const lista = catActual === "Todos"
-    ? TODOS_LOS_GENEROS
+  const generosGuardados = items.flatMap(par => par.at(1).generos || new Array());
+  const base = (catActual === "Todos" || catActual === "Favoritos")
+    ? TODOS_LOS_GENEROS.concat(generosGuardados)
     : (Reflect.get(GENEROS_POR_CATEGORIA, catActual) || TODOS_LOS_GENEROS);
 
-  lblGenBar.textContent = catActual === "Todos" ? "Géneros:" : `Géneros de ${catActual}:`;
+  const lista = Array.from(new Set(base));
+  lblGenBar.textContent = (catActual === "Todos" || catActual === "Favoritos") ? "Géneros:" : `Géneros de ${catActual}:`;
 
   const btnTodos = document.createElement("button");
   btnTodos.type = "button";
@@ -241,36 +503,23 @@ function renderBarraGeneros() {
   });
 }
 
-// Actualizar los botones de géneros dentro del formulario según la categoría elegida
-function renderFormGeneros() {
+function renderFormGeneros(presel = new Array()) {
   const catElegida = inCat.value;
-  generosSeleccionados.clear();
+  generosSeleccionados = new Set(presel);
   genPicker.innerHTML = "";
   lblFormGens.textContent = `Géneros de ${catElegida}:`;
 
-  const lista = Reflect.get(GENEROS_POR_CATEGORIA, catElegida) || TODOS_LOS_GENEROS;
+  const base = Reflect.get(GENEROS_POR_CATEGORIA, catElegida) || TODOS_LOS_GENEROS;
+  const lista = Array.from(new Set(base.concat(presel)));
   lista.forEach(g => {
-    const chip = document.createElement("span");
-    chip.className = "gen-chip";
-    chip.textContent = g;
-    chip.onclick = () => {
-      if (generosSeleccionados.has(g)) {
-        generosSeleccionados.delete(g);
-        chip.classList.remove("sel");
-      } else {
-        generosSeleccionados.add(g);
-        chip.classList.add("sel");
-      }
-    };
-    genPicker.appendChild(chip);
+    genPicker.appendChild(crearChipGenero(g, generosSeleccionados.has(g)));
   });
 }
 
-inCat.onchange = renderFormGeneros;
+inCat.onchange = () => renderFormGeneros(Array.from(generosSeleccionados));
 renderBarraGeneros();
 renderFormGeneros();
 
-// Control de Admin
 function esAdminActivo() {
   return (localStorage.getItem("catalogo_admin_email") || "").toLowerCase() === ADMIN_EMAIL;
 }
@@ -305,9 +554,26 @@ document.getElementById("formAdmin").onsubmit = (e) => {
     alert("Correo no autorizado.");
   }
 };
+function esMiFavorito(it) {
+  return Boolean(it.favs && Reflect.get(it.favs, userDeviceId));
+}
+
+function contarFavoritos(it) {
+  return it.favs ? Object.keys(it.favs).length : 0;
+}
+
+async function toggleFavorito(id, it) {
+  const marcado = esMiFavorito(it);
+  await update(ref(db, `mi_catalogo/${id}/favs`), {
+    [userDeviceId]: marcado ? null : true
+  });
+}
+
 onValue(catRef, (snap) => {
   const data = snap.val();
   items = data ? Object.entries(data) : new Array();
+  const totalMisFavs = items.filter(par => esMiFavorito(par.at(1))).length;
+  document.getElementById("tabFavs").textContent = `❤️ Favoritos (${totalMisFavs})`;
   pintar();
 }, () => {
   document.getElementById("grid").innerHTML = `<div class="vacio">⚠️ Error de conexión con Firebase.</div>`;
@@ -316,7 +582,26 @@ onValue(catRef, (snap) => {
 const modalDet = document.getElementById("modalDet");
 document.getElementById("btnCerrarDet").onclick = () => (modalDet.style.display = "none");
 
-function abrirDetalle(it) {
+const modalAdd = document.getElementById("modalAdd");
+function abrirModalEditar(id, it) {
+  if (!esAdminActivo()) return;
+  editandoId = id;
+  editandoImgActual = it.img || "";
+  document.getElementById("titModalAdd").textContent = "✏️ Editar Elemento";
+  document.getElementById("inTit").value = it.tit || "";
+  document.getElementById("inCat").value = it.cat || "Anime";
+  document.getElementById("inSin").value = it.sin || "";
+  document.getElementById("inLink").value = it.link || "";
+  const inFileImg = document.getElementById("inFileImg");
+  inFileImg.value = "";
+  inFileImg.required = false;
+  document.getElementById("lblPortadaFile").textContent = "Cambiar portada (opcional, deja vacío para mantener la actual):";
+  renderFormGeneros(it.generos || new Array());
+  modalDet.style.display = "none";
+  modalAdd.style.display = "flex";
+}
+
+function abrirDetalle(id, it) {
   document.getElementById("detImg").src = it.img;
   document.getElementById("detCat").textContent = it.cat;
   document.getElementById("detTit").textContent = it.tit;
@@ -330,6 +615,34 @@ function abrirDetalle(it) {
     sp.textContent = g;
     detGens.appendChild(sp);
   });
+
+  const btnDetFav = document.getElementById("btnDetFav");
+  const actualizarBotonDetFav = (itemActual) => {
+    const activo = esMiFavorito(itemActual);
+    const total = contarFavoritos(itemActual);
+    btnDetFav.textContent = `${activo ? "❤️" : "🤍"} Favorito (${total})`;
+  };
+  actualizarBotonDetFav(it);
+
+  btnDetFav.onclick = async () => {
+    await toggleFavorito(id, it);
+    const encontrado = items.find(par => par.at(0) === id);
+    if (encontrado) {
+      it = encontrado.at(1);
+      actualizarBotonDetFav(it);
+    }
+  };
+
+  document.getElementById("btnDetEdit").onclick = () => abrirModalEditar(id, it);
+
+  const btnResetLikes = document.getElementById("btnResetLikes");
+  btnResetLikes.onclick = async () => {
+    if (!esAdminActivo()) return;
+    if (confirm(`¿Reiniciar los favoritos/likes de "${it.tit}" a 0?`)) {
+      await set(ref(db, `mi_catalogo/${id}/favs`), null);
+      modalDet.style.display = "none";
+    }
+  };
 
   const btnVer = document.getElementById("btnVerLink");
   if (it.link) {
@@ -348,13 +661,17 @@ function pintar() {
 
   const filtrados = items.filter(par => {
     const it = par.at(1);
-    const okCat = catActual === "Todos" || it.cat === catActual;
+    const okCat = catActual === "Todos"
+      ? true
+      : catActual === "Favoritos"
+        ? esMiFavorito(it)
+        : it.cat === catActual;
     const okGen = genActual === "Todos" || (Array.isArray(it.generos) && it.generos.includes(genActual));
     return okCat && okGen;
   });
 
   if (!filtrados.length) {
-    grid.innerHTML = `<div class="vacio">No hay elementos con estos filtros.</div>`;
+    grid.innerHTML = `<div class="vacio">${catActual === "Favoritos" ? "Aún no has marcado favoritos. Toca el 🤍 en cualquier tarjeta." : "No hay elementos con estos filtros."}</div>`;
     return;
   }
 
@@ -364,28 +681,44 @@ function pintar() {
     const card = document.createElement("article");
     card.className = "card";
 
-    const trashBtn = admin
-      ? `<button type="button" class="btn-del" title="Eliminar">🗑️</button>`
+    const adminActions = admin
+      ? `<div class="card-actions"><button type="button" class="btn-edit" title="Editar">✏️</button><button type="button" class="btn-del" title="Eliminar">🗑️</button></div>`
       : "";
 
+    const activoFav = esMiFavorito(it);
+    const totalFavs = contarFavoritos(it);
     const gensHTML = (it.generos || new Array()).slice(0, 3).map(g => `<span class="tag-pill">${g}</span>`).join("");
 
     card.innerHTML = `
       <div class="portada">
         <span class="badge">${it.cat}</span>
+        <button type="button" class="fav-btn ${activoFav ? "activo" : ""}" title="Marcar favorito">${activoFav ? "❤️" : "🤍"} ${totalFavs}</button>
         <img src="${it.img}" alt="${it.tit}" loading="lazy">
       </div>
       <div class="card-body">
         <div class="info">
           <div class="tit" title="${it.tit}">${it.tit}</div>
-          ${trashBtn}
+          ${adminActions}
         </div>
         ${gensHTML ? `<div class="tags-mini">${gensHTML}</div>` : ""}
         ${it.sin ? `<div class="sin-mini">${it.sin}</div>` : ""}
       </div>
     `;
 
-    card.onclick = () => abrirDetalle(it);
+    card.querySelector(".fav-btn").onclick = (e) => {
+      e.stopPropagation();
+      toggleFavorito(id, it);
+    };
+
+    card.onclick = () => abrirDetalle(id, it);
+
+    const editBtn = card.querySelector(".btn-edit");
+    if (editBtn) {
+      editBtn.onclick = (e) => {
+        e.stopPropagation();
+        abrirModalEditar(id, it);
+      };
+    }
 
     const del = card.querySelector(".btn-del");
     if (del) {
@@ -419,13 +752,22 @@ async function subirPortada(archivo) {
   return data.secure_url || null;
 }
 
-const modalAdd = document.getElementById("modalAdd");
 document.getElementById("btnAbrirAdd").onclick = () => {
   if (!esAdminActivo()) return;
+  editandoId = null;
+  editandoImgActual = "";
+  document.getElementById("formAdd").reset();
+  document.getElementById("titModalAdd").textContent = "Agregar a Mi Catálogo";
+  const inFileImg = document.getElementById("inFileImg");
+  inFileImg.required = true;
+  document.getElementById("lblPortadaFile").textContent = "Portada (Sube una imagen):";
   renderFormGeneros();
   modalAdd.style.display = "flex";
 };
-document.getElementById("btnCerrarAdd").onclick = () => (modalAdd.style.display = "none");
+document.getElementById("btnCerrarAdd").onclick = () => {
+  editandoId = null;
+  modalAdd.style.display = "none";
+};
 
 document.getElementById("formAdd").onsubmit = async (e) => {
   e.preventDefault();
@@ -438,27 +780,39 @@ document.getElementById("formAdd").onsubmit = async (e) => {
   const link = document.getElementById("inLink").value.trim();
   const btnGuardar = document.getElementById("btnGuardar");
 
-  if (!archivo) {
+  if (!editandoId && !archivo) {
     alert("Selecciona una imagen para la portada.");
     return;
   }
 
   btnGuardar.disabled = true;
-  btnGuardar.textContent = "⏳ Subiendo...";
+  btnGuardar.textContent = "⏳ Guardando...";
 
   try {
-    const imgUrl = await subirPortada(archivo);
-    if (!imgUrl) throw new Error("No se pudo subir la imagen.");
+    let imgUrl = editandoImgActual;
+    if (archivo) {
+      const subida = await subirPortada(archivo);
+      if (!subida) throw new Error("No se pudo subir la imagen.");
+      imgUrl = subida;
+    }
 
-    await push(catRef, {
+    const payload = {
       tit,
       cat,
       generos: Array.from(generosSeleccionados),
       sin,
       img: imgUrl,
-      link,
-      ts: Date.now()
-    });
+      link
+    };
+
+    if (editandoId) {
+      await update(ref(db, `mi_catalogo/${editandoId}`), payload);
+    } else {
+      payload.ts = Date.now();
+      await push(catRef, payload);
+    }
+
+    editandoId = null;
     e.target.reset();
     renderFormGeneros();
     modalAdd.style.display = "none";
